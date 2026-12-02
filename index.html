@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Neptune Fun Games：在同一頁開啟數獨、五子棋、圍棋、連連看與情緒粉碎機。">
+  <meta name="theme-color" content="#07112b">
+  <title>Fun Games｜輕鬆遊戲</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Serif+TC:wght@600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#gameStage">跳至遊戲內容</a>
+  <div class="water-light" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <a class="brand" href="./" aria-label="Fun Games 首頁">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span>FUN GAMES <b>ARCADE</b></span>
+    </a>
+    <span class="site-meta">NEPTUNE · 05 PLAY SPACES</span>
+  </header>
+
+  <main>
+    <section class="mission-strip reveal" aria-labelledby="hero-title">
+      <div class="neptune-mark" aria-hidden="true"><span></span></div>
+      <div class="mission-copy">
+        <p>NEPTUNE · PLAY & RESET</p>
+        <h1 id="hero-title">Fun Games <span>輕鬆遊戲</span></h1>
+        <p class="mission-note">動動腦、下一局棋，或把沉重的情緒粉碎掉。五個完整空間，都在這一頁展開。</p>
+      </div>
+    </section>
+
+    <section class="game-portal reveal" aria-labelledby="directory-title">
+      <div class="portal-heading">
+        <div><p>GAME DIRECTORY</p><h2 id="directory-title">選擇遊戲空間</h2></div>
+        <p>四款經典棋盤與益智遊戲，加上一個釋放情緒的特別空間。</p>
+      </div>
+
+      <nav class="game-directory" id="gameDirectory" aria-label="Neptune 遊戲目錄">
+        <section class="game-group strategy-group" aria-labelledby="strategy-title">
+          <div class="group-heading">
+            <span>01</span>
+            <div><p>THINK · PLACE · CONNECT</p><h3 id="strategy-title">Strategy & Logic <small>策略與益智</small></h3></div>
+          </div>
+          <div class="game-grid" id="strategyGames"></div>
+        </section>
+
+        <section class="game-group reset-group" aria-labelledby="reset-title">
+          <div class="group-heading">
+            <span>02</span>
+            <div><p>NAME · SHRED · RELEASE</p><h3 id="reset-title">Reset Room <small>情緒釋放</small></h3></div>
+          </div>
+          <div class="reset-intro">
+            <p>Some thoughts are better released.</p>
+            <span>寫下煩惱，讓它變小、粉碎，再把空間還給自己。</span>
+          </div>
+          <div id="resetGames"></div>
+        </section>
+      </nav>
+
+      <section class="game-stage" id="gameStage" aria-live="polite">
+        <div class="stage-bar">
+          <div><span id="activeCode">LOGIC · 01</span><strong id="activeName">Sudoku · 數獨</strong></div>
+          <p id="activeCollection">Strategy & logic</p>
+        </div>
+
+        <div class="stage-state" id="loadingState" role="status">
+          <span class="loader" aria-hidden="true"></span>
+          <div><strong>正在準備遊戲空間</strong><p>Loading the complete game…</p></div>
+        </div>
+
+        <div class="stage-state error-state" id="errorState" role="alert" hidden>
+          <span aria-hidden="true">!</span>
+          <div><strong>這個遊戲暫時無法開啟</strong><p>檔案仍保留在 repository 中，請重新載入。</p></div>
+          <button id="retryButton" type="button">重新載入</button>
+        </div>
+
+        <iframe id="gameFrame" title="Sudoku 數獨" loading="eager" hidden></iframe>
+      </section>
+    </section>
+  </main>
+
+  <footer>
+    <p><span>FUN GAMES</span> — One Neptune portal, five complete play spaces.</p>
+    <p>LOGIC · STRATEGY · CONNECTION · RELEASE</p>
+  </footer>
+</body>
+</html>

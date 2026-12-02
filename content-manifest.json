@@ -1,0 +1,28 @@
+{
+  "collection": "Fun Games",
+  "planet": "Neptune",
+  "defaultGame": "sudoku",
+  "groups": [
+    {
+      "id": "strategy",
+      "title": "Strategy & Logic",
+      "games": [
+        { "id": "sudoku", "title": "Sudoku", "zh": "數獨", "path": "tools/sudoku.html" },
+        { "id": "gomoku", "title": "Gomoku", "zh": "五子棋", "path": "tools/gomoku.html" },
+        { "id": "go", "title": "Go", "zh": "圍棋", "path": "tools/go.html" },
+        { "id": "gem", "title": "Gem", "zh": "連連看", "path": "tools/gem.html" }
+      ]
+    },
+    {
+      "id": "reset",
+      "title": "Reset Room",
+      "games": [
+        { "id": "emoshredder", "title": "Emoshredder", "zh": "情緒粉碎機", "path": "tools/emoshredder.html" }
+      ]
+    }
+  ],
+  "sharedRuntime": [
+    "shared/game-audio.js",
+    "shared/legacy-ui.js"
+  ]
+}
