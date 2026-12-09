@@ -1,246 +1,575 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Shirley's EMO Shredder (Text Restored)</title>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@900&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
-    <style>
-        /* ================= STAR BACKGROUND ================= */
-        @keyframes animStar {
-            from { transform: translateY(0px) translateX(0px); }
-            to   { transform: translateY(-1000px) translateX(-300px); }
-        }
-        .star-layer {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            pointer-events: none; overflow: hidden;
-        }
-        #stars1 {
-            z-index: -2; width: 2px; height: 2px; background: transparent;
-            box-shadow: 10vw 10vh #fff, 20vw 80vh #fff, 80vw 10vh #fff, 90vw 50vh #fff, 30vw 30vh #fff, 40vw 90vh #fff, 70vw 20vh #fff, 10vw 60vh #fff, 50vw 10vh #fff, 60vw 80vh #fff, 15vw 45vh #fff, 85vw 35vh #fff, 25vw 25vh #fff, 75vw 75vh #fff, 95vw 15vh #fff, 05vw 95vh #fff;
-            animation: animStar 60s linear infinite; opacity: 0.8;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shirley's Energy Generator 老師的能量站</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F4F4F0; --grid:rgba(27,36,51,.045); --ink:#1B2433; --ink-soft:#566172;
+  --sun:#D4A23C; --sun-deep:#B97F22; --marker:#EBDDB0; --sage:#2E5E5A;
+  --line:rgba(27,36,51,.16);
+  --en:'Bricolage Grotesque','Noto Sans TC',system-ui,sans-serif;
+  --zh:'LXGW WenKai TC','Noto Serif TC',serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:28px 28px;
+  color:var(--ink);font-family:var(--zh);line-height:1.7;min-height:100vh;
+}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--sage);outline-offset:3px}
+.wrap{max-width:780px;margin:0 auto;padding:clamp(24px,6vw,56px) 20px 96px}
 
-        /* ================= MAIN STYLES ================= */
-        :root {
-            --bg-color: #050505;
-            --gold: #ffd700;
-            --sticker-1: #fff0f5; --sticker-2: #e0fbfb; --sticker-3: #fffacd; --sticker-4: #e6e6fa; --sticker-5: #ffe4e1;
-        }
+/* header: the sun is the one bold moment */
+.top{display:grid;grid-template-columns:auto 1fr;gap:clamp(16px,4vw,32px);align-items:center;margin-bottom:clamp(32px,6vw,56px)}
+.sun{width:clamp(96px,20vw,152px);aspect-ratio:1;position:relative}
+.sun svg{width:100%;height:100%;overflow:visible}
+.sun .glow{opacity:.35;transform-origin:center;transition:opacity .9s ease,transform .9s ease}
+.is-lit .sun .glow{opacity:1;transform:scale(1.25)}
+#rays{transform-origin:80px 80px;animation:spin 60s linear infinite}
+.is-charging #rays{animation-duration:2.5s}
+@keyframes spin{to{transform:rotate(360deg)}}
+h1{font-family:var(--en);font-weight:800;font-size:clamp(1.9rem,6.5vw,3.1rem);line-height:1.1;letter-spacing:-.02em}
+h1 .zh{display:block;font-family:var(--zh);font-weight:700;font-size:.62em;letter-spacing:.04em;margin-top:.3em}
+.tagline{margin-top:10px;color:var(--ink-soft);font-size:1.02rem;max-width:34ch}
 
-        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+/* step 1 */
+.step h2{font-family:var(--en);font-weight:600;font-size:1.15rem;margin-bottom:4px}
+.step h2 span{font-family:var(--zh);font-weight:700;margin-left:.5em}
+.step .help{color:var(--ink-soft);font-size:.95rem;margin-bottom:18px}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{
+  display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 14px 8px 12px;
+  background:#fff;border:1.5px solid var(--line);border-radius:10px;text-align:left;
+  transition:background .15s,border-color .15s,box-shadow .15s;
+}
+.chip:hover{border-color:var(--ink)}
+.chip .ico{font-size:1.35rem;line-height:1}
+.chip .en{display:block;font-family:var(--en);font-weight:600;font-size:.9rem;line-height:1.25}
+.chip .zh{display:block;font-size:.85rem;color:var(--ink-soft);line-height:1.3}
+.chip[aria-pressed="true"]{background:var(--marker);border-color:var(--sun)}
+.chip[aria-pressed="true"] .zh{color:var(--ink)}
 
-        body {
-            background-color: var(--bg-color);
-            background-image: radial-gradient(circle at 50% 120%, #1a0b2e 0%, #000000 70%);
-            color: #fff;
-            font-family: 'Zen Maru Gothic', sans-serif;
-            min-height: 100vh;
-            display: flex; flex-direction: column; align-items: center;
-            padding-bottom: 120px; overflow-x: hidden; position: relative;
-        }
+/* action */
+.action{display:flex;align-items:center;flex-wrap:wrap;gap:14px 20px;margin:32px 0 12px}
+.btn-main{font-family:var(--en);font-weight:800;font-size:1.1rem;letter-spacing:-.01em;background:var(--ink);color:#F4F1E6;border:1px solid var(--ink);border-radius:12px;padding:14px 28px;box-shadow:0 12px 24px -14px rgba(27,36,51,.6);transition:transform .15s,box-shadow .15s,background .15s;text-align:left;line-height:1.3}
+.btn-main small{display:block;font-family:var(--zh);font-weight:700;font-size:.9rem;color:#E6CB86}
+.btn-main:hover{background:#2A3650;transform:translateY(-1px)}
+.btn-main:active{transform:translateY(1px)}
+.btn-main:disabled{opacity:.6;cursor:progress;transform:none}
+.count{font-size:.95rem;color:var(--ink-soft)}
+.msg{min-height:1.7em;font-size:.95rem;color:#8A4B3A;margin-bottom:8px}
 
-        /* Header */
-        header { text-align: center; padding: 40px 20px 20px; z-index: 10; }
-        h1 {
-            font-family: 'Cinzel', serif; font-size: clamp(2rem, 6vw, 3.5rem);
-            background: linear-gradient(to bottom, #fff 20%, var(--gold) 100%);
-            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-            text-shadow: 0 0 30px rgba(255, 215, 0, 0.5); margin-bottom: 10px; font-weight: 900;
-        }
-        .subtitle { color: #aaa; font-size: 0.9rem; letter-spacing: 4px; text-transform: uppercase; }
+/* notes */
+.wall{margin-top:40px}
+.wall h2{font-family:var(--en);font-weight:600;font-size:1.15rem;margin-bottom:18px}
+.wall h2 span{font-family:var(--zh);font-weight:700;margin-left:.5em}
+.empty{border:1.5px dashed var(--line);border-radius:10px;padding:28px 22px;color:var(--ink-soft)}
+.empty b{display:block;font-family:var(--en);font-weight:600;color:var(--ink)}
+.notes{columns:2 240px;column-gap:18px}
+.note{
+  break-inside:avoid;margin:0 0 18px;padding:26px 20px 20px;position:relative;border-radius:3px;
+  background-color:var(--tint);
+  background-image:repeating-linear-gradient(transparent 0 27px,rgba(27,36,51,.07) 27px 28px);
+  box-shadow:0 1px 0 rgba(27,36,51,.12),0 8px 18px -10px rgba(27,36,51,.28);
+  transform:rotate(var(--tilt));animation:deal .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d);
+}
+.note::before{content:"";position:absolute;top:-8px;left:50%;width:54px;height:16px;margin-left:-27px;background:var(--tape);opacity:.7;transform:rotate(-2deg)}
+.note .ico{position:absolute;right:12px;top:10px;font-size:1.1rem}
+.note .zh{font-size:1.12rem;font-weight:700;line-height:28px;padding-right:8px}
+.note .en{font-family:var(--en);font-size:.88rem;color:var(--ink-soft);line-height:28px;margin-top:4px}
+.t0{--tint:#F6F1E2;--tape:#DCC48A}.t1{--tint:#EBF0EB;--tape:#A9C2B4}
+.t2{--tint:#EAEEF3;--tape:#AEBFD3}.t3{--tint:#F3EBE8;--tape:#D4B0AA}
+@keyframes deal{from{opacity:0;transform:translateY(18px) rotate(0)}to{opacity:1;transform:translateY(0) rotate(var(--tilt))}}
 
-        /* --- STICKER WALL --- */
-        .wall-section { width: 95%; max-width: 1200px; margin: 20px auto; z-index: 5; perspective: 1000px; }
-        .wall-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; padding: 10px; }
+.accept{display:none;margin-top:18px}
+.accept.on{display:block}
+.btn-accept{font-family:var(--en);font-weight:800;font-size:1.05rem;background:var(--sage);color:#F4F1E6;border:1px solid var(--sage);border-radius:12px;padding:13px 24px;box-shadow:0 12px 24px -14px rgba(46,94,90,.7);line-height:1.3;text-align:left}
+.btn-accept small{display:block;font-family:var(--zh);font-weight:700;font-size:.9rem}
+.btn-accept:active{transform:translateY(1px)}
 
-        .note-card {
-            width: 160px; min-height: 140px;
-            background: #fff; color: #444;
-            font-size: 0.95rem; line-height: 1.3;
-            display: flex; align-items: center; justify-content: center; text-align: center;
-            padding: 15px; cursor: pointer; position: relative; user-select: none;
-            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            box-shadow: 5px 5px 15px rgba(0,0,0,0.3); font-weight: 700;
-            border-radius: 20px; border: 3px solid transparent;
-            white-space: pre-wrap; /* Allows line breaks from the data */
-        }
+.sound{position:fixed;right:14px;top:14px;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.85rem;z-index:5}
 
-        /* Shapes */
-        .shape-cloud { border-radius: 64% 36% 58% 42% / 46% 70% 30% 54%; }
-        .shape-blob { border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%; }
-        .shape-egg { border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; }
-        .shape-wonky { border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px; }
+/* closing dialog */
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(244,244,240,.86);backdrop-filter:blur(6px);z-index:20;padding:20px}
+.overlay.show{display:flex}
+.dialog{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 28px 60px -24px rgba(27,36,51,.4);max-width:440px;width:100%;padding:36px 30px 30px;animation:deal .4s ease both;--tilt:0deg}
+.dialog h2{font-family:var(--en);font-weight:800;font-size:1.7rem;line-height:1.15;letter-spacing:-.02em}
+.dialog .zh{display:block;font-family:var(--zh);font-weight:700;font-size:1.1rem;margin:6px 0 16px}
+.dialog p{color:var(--ink-soft);margin-bottom:24px}
+.dialog .mini{width:56px;margin-bottom:14px}
 
-        .note-card:hover { transform: scale(1.1) rotate(0deg) !important; z-index: 20; box-shadow: 0 10px 25px rgba(255,255,255,0.2); }
-        .note-card.selected {
-            border-color: #ff4757; transform: scale(1.15) !important;
-            box-shadow: 0 0 30px rgba(255, 71, 87, 0.6); z-index: 10; background: #fff; color: #000;
-        }
-        .note-card.selected::after {
-            content: '✖'; position: absolute; top: -10px; right: -10px;
-            background: #ff4757; color: white; width: 30px; height: 30px; border-radius: 50%;
-            display: flex; align-items: center; justify-content: center; font-weight: bold; box-shadow: 0 2px 5px rgba(0,0,0,0.5);
-        }
-        .note-card.gone {
-            opacity: 0; pointer-events: none; transform: scale(0) rotate(720deg); transition: all 0.6s ease-in;
-        }
+@media (max-width:520px){.top{grid-template-columns:1fr;text-align:left}.notes{columns:1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 
-        /* --- Controls --- */
-        .control-panel {
-            width: 90%; max-width: 600px;
-            background: rgba(30, 30, 35, 0.8); border: 1px solid rgba(255, 215, 0, 0.3);
-            padding: 25px; border-radius: 20px; backdrop-filter: blur(15px); margin: 20px 0 50px 0;
-            z-index: 6; box-shadow: 0 20px 50px rgba(0,0,0,0.6); display: flex; flex-direction: column; gap: 15px;
-        }
-        .control-panel h3 { color: var(--gold); text-align: center; margin: 0 0 5px 0; }
-        textarea {
-            width: 100%; height: 90px; background: rgba(255,255,255,0.1); border: 2px solid #555;
-            color: #fff; padding: 15px; border-radius: 12px; font-size: 1rem; resize: none; font-family: 'Zen Maru Gothic', sans-serif; transition: border 0.3s;
-        }
-        textarea:focus { border-color: var(--gold); outline: none; background: rgba(255,255,255,0.15); }
-        .btn-main-shred {
-            width: 100%; padding: 16px; background: linear-gradient(135deg, #FFD700 0%, #FF8C00 100%);
-            border: none; color: #000; font-weight: 900; font-size: 1.2rem; font-family: 'Cinzel', serif;
-            cursor: pointer; border-radius: 50px; text-transform: uppercase; letter-spacing: 2px;
-            box-shadow: 0 5px 20px rgba(212, 175, 55, 0.3); transition: transform 0.2s, box-shadow 0.2s;
-        }
-        .btn-main-shred:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(212, 175, 55, 0.6); }
-        .btn-main-shred:disabled { background: #333; color: #666; cursor: not-allowed; box-shadow: none; transform: none; }
+.group{margin-bottom:26px}
+.group h3{font-family:var(--en);font-weight:600;font-size:.95rem;margin-bottom:10px;color:var(--ink-soft)}
+.group h3 span{font-family:var(--zh);margin-left:.5em}
+.chip.worry{background:#ECEDE8;border-style:dashed;max-width:370px}
+.chip.worry .wz{display:block;font-size:.95rem;line-height:1.4}
+.chip.worry .we{display:block;font-family:var(--en);font-size:.8rem;color:var(--ink-soft);line-height:1.3}
+.chip.worry[aria-pressed="true"]{background:var(--ink);color:#fff;border-style:solid;}
+.chip.worry[aria-pressed="true"] .we{color:#cfd6dd}
+.chip.gone{opacity:.28;pointer-events:none;text-decoration:line-through}
+textarea{width:100%;min-height:84px;padding:12px 14px;font:inherit;background:#fff;border:1.5px solid var(--line);border-radius:10px;resize:vertical;color:var(--ink)}
+textarea:focus-visible{border-color:var(--ink)}
+.rig{position:relative;margin-top:6px}
+.rig-bar{height:20px;border-radius:10px;background:var(--ink);position:relative}
+.rig-bar::after{content:"";position:absolute;left:10%;right:10%;top:8px;height:4px;border-radius:2px;background:#050a10;transition:background .3s}
+.is-shredding .rig-bar::after{background:var(--sun)}
+.strips{position:relative;height:0;overflow:hidden;transition:height .4s ease}
+.is-shredding .strips{height:120px}
+.strip{position:absolute;top:0;width:5px;height:28px;border-radius:1px}
+.plus-layer{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.plus{position:absolute;color:var(--sun-deep);font-family:var(--en);font-weight:800;opacity:.4;animation:drift var(--t) ease-in-out infinite alternate}
+@keyframes drift{to{transform:translateY(-34px) rotate(14deg);opacity:.15}}
+.ghost{position:fixed;z-index:30;pointer-events:none;background:var(--ink);border-radius:10px;transition:all .55s ease-in}
+.wrap{position:relative;z-index:2}
+.is-charging .sun .glow{opacity:1;transform:scale(1.3)}
+.ring{position:absolute;inset:0;border-radius:50%;border:3px solid var(--sun);animation:ring 1s ease-out forwards;pointer-events:none}
+@keyframes ring{from{transform:scale(.6);opacity:1}to{transform:scale(3.2);opacity:0}}
 
-        /* --- Machine --- */
-        .shredder-zone {
-            position: fixed; bottom: 0; left: 0; width: 100%; height: 140px;
-            display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
-            z-index: 50; pointer-events: none;
-        }
-        .machine-head {
-            width: 360px; height: 70px; background: linear-gradient(to bottom, #2a2a2a, #000);
-            border-radius: 12px 12px 0 0; border-top: 1px solid #444;
-            box-shadow: 0 -10px 60px rgba(0,0,0,1); position: relative; display: flex; align-items: center; justify-content: center; z-index: 51;
-        }
-        .machine-slot { width: 300px; height: 8px; background: #000; border-radius: 10px; box-shadow: inset 0 0 10px #000; border: 1px solid #333; }
-        .shredding-active { animation: shake 0.08s infinite; }
-        @keyframes shake { 0% { transform: translate(1px, 1px); } 100% { transform: translate(-1px, -1px); } }
+/* ── glassmorphism ── */
+:root{--glass:rgba(255,255,255,.5);--glass-hi:rgba(255,255,255,.72);--glass-edge:rgba(255,255,255,.78)}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+   radial-gradient(40vmax 40vmax at 88% 6%,rgba(212,162,60,.34),transparent 70%),
+   radial-gradient(38vmax 38vmax at 4% 48%,rgba(127,181,155,.30),transparent 70%),
+   radial-gradient(42vmax 42vmax at 72% 94%,rgba(159,179,204,.36),transparent 70%),
+   radial-gradient(30vmax 30vmax at 28% 10%,rgba(207,167,160,.22),transparent 70%)}
+.chip,textarea,.empty,.sound,.note,.dialog{-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%)}
+.chip{background:var(--glass);border:1px solid var(--glass-edge);box-shadow:0 8px 20px -12px rgba(27,36,51,.3),inset 0 1px 0 rgba(255,255,255,.85)}
+.chip:hover{background:var(--glass-hi);border-color:rgba(27,36,51,.35)}
+.chip[aria-pressed="true"]{background:rgba(235,221,176,.62);border-color:rgba(212,162,60,.85)}
+.chip.worry{background:rgba(236,237,232,.46);border-style:solid;border-color:var(--glass-edge)}
+.chip.worry[aria-pressed="true"]{background:rgba(27,36,51,.88);border-color:transparent;color:#fff}
+textarea{background:var(--glass);border:1px solid var(--glass-edge);box-shadow:inset 0 1px 0 rgba(255,255,255,.85)}
+textarea:focus-visible{border-color:rgba(27,36,51,.45)}
+.empty{background:rgba(255,255,255,.4);border:1px solid var(--glass-edge);border-radius:14px}
+.sound{background:var(--glass);border:1px solid var(--glass-edge)}
+.note{border-radius:14px;border:1px solid var(--glass-edge);
+  background-color:color-mix(in srgb,var(--tint) 58%,transparent);
+  background-image:linear-gradient(135deg,rgba(255,255,255,.6),rgba(255,255,255,.08) 55%),repeating-linear-gradient(transparent 0 27px,rgba(27,36,51,.06) 27px 28px);
+  box-shadow:0 18px 36px -18px rgba(27,36,51,.35),inset 0 1px 0 rgba(255,255,255,.9)}
+.dialog{background:rgba(255,255,255,.6);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border:1px solid var(--glass-edge)}
+.overlay{background:rgba(244,244,240,.35);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.btn-main,.btn-accept{box-shadow:0 12px 24px -14px rgba(27,36,51,.6),inset 0 1px 0 rgba(255,255,255,.22)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  :root{--glass:rgba(255,255,255,.92);--glass-hi:#fff}.note{background-color:var(--tint)}.dialog{background:#fff}
+}
 
-        /* --- Confetti (Paper Chips) --- */
-        .shreds-container {
-            position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
-            width: 320px; height: 300px; pointer-events: none; z-index: 60;
-        }
-        .confetti-strip { 
-            position: absolute; width: 6px; height: 10px; top: 75px; 
-            box-shadow: 0 2px 5px rgba(0,0,0,0.5);
-        }
+/* ── two-column layout: Let go | Receive ── */
+.step h2,.wall h2{font-size:1.5rem;letter-spacing:-.01em}
+.wall{margin-top:44px;padding:22px 22px 20px;border-radius:22px;background:rgba(255,255,255,.34);border:1px solid rgba(212,162,60,.45);
+  box-shadow:0 34px 60px -34px rgba(27,36,51,.4),0 0 0 6px rgba(212,162,60,.08),inset 0 1px 0 rgba(255,255,255,.85);display:flex;flex-direction:column;transition:border-color .6s,box-shadow .6s}
+.is-lit .wall{border-color:rgba(212,162,60,.85);box-shadow:0 34px 60px -34px rgba(27,36,51,.4),0 0 0 6px rgba(212,162,60,.18),inset 0 1px 0 rgba(255,255,255,.85)}
+#notes{flex:1;min-height:0;padding:14px 8px 4px}
+.empty{min-height:260px;display:flex;flex-direction:column;justify-content:center;text-align:center;border-style:solid}
+.notes{columns:2 200px}
+.accept{margin-top:10px;padding-top:14px;border-top:1px solid var(--line)}
+@media (min-width:960px){
+  .wrap{max-width:1200px}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:44px;align-items:start}
+  .wall{position:sticky;top:20px;margin-top:0;height:calc(100vh - 40px);min-height:480px}
+  #notes{overflow-y:auto;overscroll-behavior:contain}
+  .top{margin-bottom:36px}
+}
 
-        /* --- ENERGY BALL (Burning Star Effect) --- */
-        .energy-ball-wrapper {
-            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
-            z-index: 100; pointer-events: none; display: flex; justify-content: center; align-items: center;
-        }
+#flow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+.wall{box-shadow:0 34px 60px -34px rgba(27,36,51,.4),0 0 0 6px rgba(212,162,60,.08),0 0 calc(var(--charge,0)*70px) calc(var(--charge,0)*10px) rgba(212,162,60,calc(var(--charge,0)*.5)),inset 0 1px 0 rgba(255,255,255,.85)}
+.is-lit .wall{box-shadow:0 34px 60px -34px rgba(27,36,51,.4),0 0 0 6px rgba(212,162,60,.18),0 0 calc(var(--charge,0)*70px) calc(var(--charge,0)*10px) rgba(212,162,60,calc(var(--charge,0)*.5)),inset 0 1px 0 rgba(255,255,255,.85)}
+@media (prefers-reduced-motion:reduce){#flow{display:none}}
 
-        .the-sphere {
-            width: 0px; height: 0px; opacity: 0; border-radius: 50%; position: relative;
-            /* Star Core */
-            background: radial-gradient(circle, #ffffff 10%, #ffd700 40%, #ff8c00 70%, transparent 100%);
-            /* Sun-like Glow */
-            box-shadow: 0 0 60px #ffd700, 0 0 120px #ff8c00, inset 0 0 20px #fff;
-            filter: contrast(1.2) blur(3px);
-            mix-blend-mode: screen;
-        }
-        
-        /* Sun Rays */
-        .the-sphere::before {
-            content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; 
-            background: conic-gradient(from 0deg, transparent 0deg, rgba(255, 215, 0, 0.4) 10deg, transparent 20deg, rgba(255, 215, 0, 0.4) 30deg, transparent 40deg);
-            border-radius: 50%;
-            animation: rotateRays 12s linear infinite;
-            filter: blur(5px);
-        }
+[hidden]{display:none!important}
+.foot{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:10px;padding-top:14px;border-top:1px solid var(--line)}
+.accept{margin:0;padding:0;border:0}
+.btn-lot{font-family:var(--en);font-weight:800;font-size:1.05rem;color:var(--ink);background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(27,36,51,.3);border-radius:12px;padding:13px 22px;line-height:1.3;text-align:left;transition:background .15s,transform .15s}
+.btn-lot small{display:block;font-family:var(--zh);font-weight:700;font-size:.9rem;color:var(--ink-soft)}
+.btn-lot:hover{background:var(--glass-hi);transform:translateY(-1px)}
+.dialog.lot{max-width:480px;max-height:92vh;overflow:auto;position:relative;text-align:center;--tc:#D4A23C}
+.dialog.lot p{margin:0}
+.x{position:absolute;right:12px;top:8px;background:none;border:0;font-size:1.7rem;line-height:1;padding:6px 12px;color:var(--ink-soft)}
+.lot-head{font-size:1.3rem!important;margin-bottom:4px}
+.lot-head .zh{display:block;font-size:1rem;margin:2px 0 0}
+.tube-btn{display:block;margin:6px auto 0;background:none;border:0;padding:6px;border-radius:16px}
+.tube-btn svg{width:140px;height:222px;overflow:visible;transform-origin:50% 100%}
+.tube-btn.shake svg{animation:tshake .16s ease-in-out infinite alternate}
+.tube-btn.shake #sticks{animation:jig .1s ease-in-out infinite alternate}
+@keyframes tshake{from{transform:rotate(-7deg) translateX(-4px)}to{transform:rotate(7deg) translateX(4px)}}
+@keyframes jig{from{transform:translateY(0)}to{transform:translateY(-7px)}}
+.lot-hint{color:var(--ink-soft);margin-top:4px!important}
+.tier{display:inline-block;font-family:var(--en);font-weight:800;font-size:.82rem;letter-spacing:.06em;padding:4px 14px;border-radius:999px;color:#fff;background:var(--tc);margin-bottom:10px}
+.lot-name{font-weight:700;color:var(--ink-soft);margin-bottom:12px!important}
+.l-zh{font-weight:700;font-size:1.6rem;line-height:1.4;color:var(--ink);margin-bottom:8px!important}
+.l-en{font-family:var(--en);color:var(--ink-soft)!important;margin-bottom:18px!important}
+.l-note{text-align:left;background:rgba(255,255,255,.5);border:1px solid var(--glass-edge);border-radius:12px;padding:14px 16px;font-size:.95rem;margin-bottom:20px}
+.l-note b{display:block;font-family:var(--en);font-size:.78rem;letter-spacing:.06em;color:var(--tc);margin-bottom:6px}
+.l-note p{color:var(--ink)!important;margin-bottom:4px!important}
+.l-note p+p{font-family:var(--en);color:var(--ink-soft)!important;font-size:.88rem}
+.l-act{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 
-        @keyframes rotateRays { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-
-        .ball-animate-in { animation: sphereGrow 4s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
-        .ball-explode { animation: sphereExplode 0.5s ease-out forwards; }
-
-        @keyframes sphereGrow {
-            0% { width: 0; height: 0; opacity: 0; }
-            100% { width: 320px; height: 320px; opacity: 1; }
-        }
-        @keyframes sphereExplode {
-            0% { transform: scale(1); opacity: 1; }
-            50% { transform: scale(3); opacity: 0.8; filter: brightness(2) blur(10px); }
-            100% { transform: scale(8); opacity: 0; }
-        }
-
-        /* --- PERMANENT PARTICLES --- */
-        .energy-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 90; overflow: hidden; }
-        
-        .plus-particle {
-            position: absolute; color: var(--gold); font-family: 'Cinzel', serif;
-            font-weight: 900; text-shadow: 0 0 10px var(--gold), 0 0 20px #fff; user-select: none;
-            opacity: 0; transform: scale(0);
-        }
-        
-        @keyframes explodeOut {
-            0% { opacity: 0; transform: translate(-50%, -50%) scale(0); }
-            50% { opacity: 1; }
-            100% { opacity: 1; transform: translate(var(--tx), var(--ty)) scale(var(--scale)); }
-        }
-
-        @keyframes floatForever {
-            0% { transform: translate(var(--tx), var(--ty)) scale(var(--scale)) rotate(0deg); }
-            50% { transform: translate(calc(var(--tx) + 15px), calc(var(--ty) - 25px)) scale(var(--scale)) rotate(10deg); }
-            100% { transform: translate(calc(var(--tx) - 15px), calc(var(--ty) + 25px)) scale(var(--scale)) rotate(-10deg); }
-        }
-
-        .shockwave {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: white; opacity: 0; pointer-events: none; z-index: 200;
-        }
-        .shockwave-active { animation: flash 1.5s ease-out forwards; }
-        @keyframes flash { 0% { opacity: 1; } 100% { opacity: 0; } }
-    </style>
+.what{grid-column:1/-1;margin-top:4px}
+.intro{color:var(--ink-soft);font-size:.98rem;max-width:62ch;margin-bottom:16px}
+.how{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;counter-reset:st}
+.how li{counter-increment:st;position:relative;padding:14px 14px 14px 52px;border-radius:14px;background:var(--glass);border:1px solid var(--glass-edge);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 10px 24px -16px rgba(27,36,51,.3),inset 0 1px 0 rgba(255,255,255,.85)}
+.how li::before{content:counter(st);position:absolute;left:14px;top:14px;width:26px;height:26px;border-radius:50%;background:var(--sun);color:var(--ink);font-family:var(--en);font-weight:800;font-size:.85rem;display:grid;place-items:center}
+.how b{display:block;font-family:var(--en);font-weight:600;font-size:.92rem;line-height:1.3;margin-bottom:4px}
+.how span{display:block;font-size:.85rem;line-height:1.5;color:var(--ink-soft)}
+@media (max-width:900px){.how{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:480px){.how{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
-
-    <div id="stars1" class="star-layer"></div>
-
-    <header>
-        <h1>Shirley's EMO Shredder</h1>
-        <div class="subtitle">Select. Destroy. Rebirth.</div>
-    </header>
-
-    <div class="wall-section">
-        <div class="wall-title" style="text-align:center; color:#888; margin-bottom:10px;">- 點擊選擇你的煩惱 (Click to Select) -</div>
-        <div class="wall-grid" id="wallGrid"></div>
+<button class="sound" id="soundBtn" aria-pressed="true">Sound on 聲音開</button>
+<div class="plus-layer" id="plusLayer" aria-hidden="true"></div>
+<canvas id="flow" aria-hidden="true"></canvas>
+<main class="wrap" id="app">
+  <header class="top">
+    <div class="sun" aria-hidden="true"><svg viewBox="0 0 160 160">
+        <defs><radialGradient id="g" cx="42%" cy="38%" r="60%"><stop offset="0" stop-color="#F6E3A6"/><stop offset=".6" stop-color="#D4A23C"/><stop offset="1" stop-color="#B97F22"/></radialGradient>
+        <radialGradient id="gl"><stop offset="0" stop-color="#E8C46A" stop-opacity=".7"/><stop offset="1" stop-color="#E8C46A" stop-opacity="0"/></radialGradient></defs>
+        <circle class="glow" cx="80" cy="80" r="78" fill="url(#gl)"/>
+        <g id="rays" fill="#D4A23C"><polygon points="80,12 75,38 85,38" opacity="0.9" transform="rotate(0 80 80)"/><polygon points="80,12 75,38 85,38" opacity="0.6" transform="rotate(30 80 80)"/><polygon points="80,12 75,38 85,38" opacity="0.9" transform="rotate(60 80 80)"/><polygon points="80,12 75,38 85,38" opacity="0.6" transform="rotate(90 80 80)"/><polygon points="80,12 75,38 85,38" opacity="0.9" transform="rotate(120 80 80)"/><polygon points="80,12 75,38 85,38" opacity="0.6" transform="rotate(150 80 80)"/><polygon points="80,12 75,38 85,38" opacity="0.9" transform="rotate(180 80 80)"/><polygon points="80,12 75,38 85,38" opacity="0.6" transform="rotate(210 80 80)"/><polygon points="80,12 75,38 85,38" opacity="0.9" transform="rotate(240 80 80)"/><polygon points="80,12 75,38 85,38" opacity="0.6" transform="rotate(270 80 80)"/><polygon points="80,12 75,38 85,38" opacity="0.9" transform="rotate(300 80 80)"/><polygon points="80,12 75,38 85,38" opacity="0.6" transform="rotate(330 80 80)"/></g>
+        <circle cx="80" cy="80" r="40" fill="url(#g)" stroke="#1B2433" stroke-width="2.5"/>
+        <ellipse cx="62" cy="92" rx="7" ry="4" fill="#B97F22" opacity=".35"/><ellipse cx="98" cy="92" rx="7" ry="4" fill="#B97F22" opacity=".35"/>
+        <ellipse cx="69" cy="76" rx="4.5" ry="5.5" fill="#1B2433"/><ellipse cx="91" cy="76" rx="4.5" ry="5.5" fill="#1B2433"/>
+        <path d="M67 89Q80 102 93 89" stroke="#1B2433" stroke-width="3" fill="none" stroke-linecap="round"/>
+      </svg></div>
+    <div>
+      <h1>Shirley's Energy Generator<span class="zh">Shirley 老師的能量站</span></h1>
+      <p class="tagline">Let go of what's heavy. Take in what lifts you.<br>放下沉重的，接住有力量的。</p>
     </div>
-
-    <div class="control-panel">
-        <h3><label for="customInput">自定義負能量 (Write your own)</label></h3>
-        <textarea id="customInput" style="resize:none" placeholder="寫下那些讓你心煩的事..."></textarea>
-        <button class="btn-main-shred" onclick="startShreddingSequence()">
-            徹底粉碎 (DESTROY)
-        </button>
+    <div class="what">
+      <p class="intro">A short ritual for students: let go of what weighs on you, then take in words that lift you. Nothing you write is saved or sent anywhere.<br>給學生的小儀式：先放下壓在心上的事，再收下有力量的話。你寫的內容不會被儲存或傳送。</p>
+      <ol class="how">
+        <li><b>Name it 說出煩惱</b><span>Pick worries or feelings, or write your own.<br>選煩惱或感受，也可以自己寫。</span></li>
+        <li><b>Shred it 按下粉碎</b><span>Press the button and watch it turn into light.<br>看它慢慢化成光。</span></li>
+        <li><b>Receive 收下便條</b><span>Notes made for what you let go appear on the right.<br>右邊會出現針對你煩惱的話。</span></li>
+        <li><b>Draw a lot 抽一支籤</b><span>Shake for a fortune, then accept and appreciate.<br>搖一支籤，最後接收並感謝。</span></li>
+      </ol>
     </div>
+  </header>
 
-    <div class="shredder-zone">
-        <div class="machine-head" id="machine">
-            <div class="machine-slot" id="machineSlot"></div>
-        </div>
-        <div class="shreds-container" id="shredsZone"></div>
+  <div class="layout"><div class="left">
+  <section class="step" aria-labelledby="s1">
+    <h2 id="s1">Let go<span>放下</span></h2>
+    <p class="help">Pick what weighs on you, name a feeling, or write your own. 選出讓你沉重的事，或寫下來。</p>
+    <div class="group"><h3>Worries 煩惱</h3><div class="chips" id="worries"></div></div>
+    <div class="group"><h3>Feelings 感受</h3><div class="chips" id="chips"></div></div>
+    <div class="group"><h3><label for="own">Write your own 自己寫</label></h3><textarea id="own" placeholder="寫下那些讓你心煩的事…"></textarea></div>
+  </section>
+
+  <div class="action">
+    <button class="btn-main" id="mainBtn">Shred it and recharge<small>粉碎它，為自己充電</small></button>
+    <span class="count" id="count" aria-live="polite">Selected 已選：0</span>
+  </div>
+  <p class="msg" id="msg" role="status"></p>
+  <div class="rig" aria-hidden="true"><div class="rig-bar"></div><div class="strips" id="strips"></div></div>
+  </div>
+
+  <section class="wall" id="wall" aria-labelledby="s2">
+    <h2 id="s2">Receive<span>接收</span></h2>
+    <div id="notes"><div class="empty"><b>Nothing here yet.</b>Choose what to let go of, then shred it. Your notes will show up here. You can also draw a lot any time. 選好要放下的事，按下粉碎，便條就會出現在這裡。也可以隨時抽一支籤。</div></div>
+    <div class="foot"><button class="btn-lot" id="lotBtn">Draw a lot<small>抽一支籤</small></button><div class="accept" id="accept"><button class="btn-accept" id="acceptBtn">Accept and appreciate<small>接收，並說聲謝謝</small></button></div></div>
+  </section>
+  </div>
+</main>
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="dt">
+  <div class="dialog">
+    <svg class="mini" viewBox="0 0 160 160" aria-hidden="true"><g fill="#D4A23C"><polygon points="80,12 75,38 85,38" opacity="0.9" transform="rotate(0 80 80)"/><polygon points="80,12 75,38 85,38" opacity="0.6" transform="rotate(30 80 80)"/><polygon points="80,12 75,38 85,38" opacity="0.9" transform="rotate(60 80 80)"/><polygon points="80,12 75,38 85,38" opacity="0.6" transform="rotate(90 80 80)"/><polygon points="80,12 75,38 85,38" opacity="0.9" transform="rotate(120 80 80)"/><polygon points="80,12 75,38 85,38" opacity="0.6" transform="rotate(150 80 80)"/><polygon points="80,12 75,38 85,38" opacity="0.9" transform="rotate(180 80 80)"/><polygon points="80,12 75,38 85,38" opacity="0.6" transform="rotate(210 80 80)"/><polygon points="80,12 75,38 85,38" opacity="0.9" transform="rotate(240 80 80)"/><polygon points="80,12 75,38 85,38" opacity="0.6" transform="rotate(270 80 80)"/><polygon points="80,12 75,38 85,38" opacity="0.9" transform="rotate(300 80 80)"/><polygon points="80,12 75,38 85,38" opacity="0.6" transform="rotate(330 80 80)"/></g><circle cx="80" cy="80" r="40" fill="#D4A23C" stroke="#1B2433" stroke-width="5"/></svg>
+    <h2 id="dt">You let go, then you let light in</h2>
+    <span class="zh">你放下了，也接住了光</span>
+    <p>You named what was heavy and chose to receive something kinder. That takes courage. Keep going, one gentle day at a time.<br>你說出了沉重的事，也選擇接收溫柔的話。這需要勇氣。一天一天慢慢來。</p>
+    <button class="btn-main" id="closeBtn">Let's go<small>出發吧</small></button>
+  </div>
+</div>
+
+<div class="overlay" id="lotOv" role="dialog" aria-modal="true" aria-labelledby="lotHead">
+  <div class="dialog lot">
+    <button class="x" id="lotX" aria-label="Close 關閉">×</button>
+    <div id="lotStage">
+      <h2 id="lotHead" class="lot-head">Shirley's lot<span class="zh">Shirley 的籤</span></h2>
+      <button class="tube-btn" id="tubeBtn" aria-label="Shake the tube 搖籤">
+        <svg viewBox="0 -50 150 238" aria-hidden="true"><defs><linearGradient id="bam" x1="0" x2="1"><stop offset="0" stop-color="#C8B070"/><stop offset=".5" stop-color="#E4D3A0"/><stop offset="1" stop-color="#B89C58"/></linearGradient></defs>
+          <g id="sticks" stroke="#1B2433" stroke-width="1.2"><rect x="44" y="18" width="9" height="90" rx="2" fill="#F3EAD0" transform="rotate(-7 48 104)"/><rect x="56" y="8" width="9" height="98" rx="2" fill="#EFE4C4"/><rect x="86" y="14" width="9" height="92" rx="2" fill="#F3EAD0" transform="rotate(5 90 104)"/><rect x="98" y="22" width="9" height="86" rx="2" fill="#EFE4C4" transform="rotate(9 102 104)"/><g id="pick"><rect x="71" y="4" width="9" height="102" rx="2" fill="#F8F1DC"/><rect x="71" y="4" width="9" height="16" rx="2" fill="#D4A23C"/></g></g>
+          <rect x="30" y="78" width="90" height="100" rx="12" fill="url(#bam)" stroke="#1B2433" stroke-width="1.5"/><path d="M30 112H120M30 148H120" stroke="#8C7440" stroke-width="2" opacity=".55"/><rect x="30" y="78" width="90" height="9" rx="4" fill="#A88B4A" opacity=".6"/></svg>
+      </button>
+      <p class="lot-hint" id="lotHint">Tap the tube and shake it. 點一下籤筒，搖一搖。</p>
     </div>
-
-    <div class="energy-ball-wrapper">
-        <div id="theSphere" class="the-sphere"></div>
+    <div id="lotCard" hidden>
+      <span class="tier" id="tier"></span>
+      <p class="lot-name" id="lotName"></p>
+      <p class="l-zh" id="lZh"></p><p class="l-en" id="lEn"></p>
+      <div class="l-note"><b>籤詩註解 ANNOTATION</b><p id="nZh"></p><p id="nEn"></p></div>
+      <div class="l-act"><button class="btn-lot" id="again">Draw again<small>再抽一次</small></button><button class="btn-main" id="lotClose">Done<small>好了</small></button></div>
     </div>
+  </div>
+</div>
+<script>
+const areas = [
+    { label: "📚 Academic Pressure\n學業壓力", key: "academic" },
+    { label: "👥 Peer Pressure\n同儕壓力", key: "peer" },
+    { label: "👨‍👩‍👧 Parenting Pressure\n家長壓力", key: "parenting" },
+    { label: "🌍 Concern about the World\n對世界的憂慮", key: "world" },
+    { label: "💔 Relationship & Friendship Puzzles\n人際關係困惑", key: "relationship" },
+    { label: "🔮 Uncertain about the Future\n對未來感到迷茫", key: "future" },
+    { label: "🌊 Overwhelmed\n被壓垮了", key: "overwhelmed" },
+    { label: "😴 Physically Exhausted\n身體疲憊", key: "exhausted" },
+    { label: "🌧️ Pessimistic\n悲觀", key: "pessimistic" },
+    { label: "🎭 Feeling Like a Fraud\n覺得自己不夠好", key: "impostor" },
+    { label: "📱 Social Media Anxiety\n社群媒體焦慮", key: "social" },
+    { label: "🧩 Lost & Purposeless\n迷失方向感", key: "lost" },
+];
 
-    <div id="shockwaveLayer" class="shockwave"></div>
-    <div class="energy-overlay" id="energyLayer"></div>
+const notes = {
+    academic: [
+        { emoji:"📖", en:"One step at a time. Even mountains are climbed one breath at a time.", zh:"一步一步來。連高山也是一口氣一口氣地爬上去的。" },
+        { emoji:"🌱", en:"You are more than your grade. Your effort is already heroic.", zh:"你不只是一個分數。你的努力本身就已經很英勇了。" },
+        { emoji:"⚡", en:"Every hard question you face is making your brain stronger.", zh:"每一道難題都在讓你的大腦更強壯。" },
+        { emoji:"🏆", en:"The struggle is proof you are growing. Champions train hard.", zh:"掙扎是你正在成長的證明。冠軍都是苦練出來的。" },
+        { emoji:"☀️", en:"Bad tests happen. They do NOT define your brilliance.", zh:"考砸是會發生的事。那不代表你不閃亮。" },
+        { emoji:"🎯", en:"Progress, not perfection. Every lesson learned is a win.", zh:"求進步，不求完美。每一個學到的教訓都是勝利。" },
+        { emoji:"🔥", en:"You've survived 100% of your hard days so far. Amazing.", zh:"到目前為止，你撐過了所有的難關，100%！太厲害了。" },
+        { emoji:"💡", en:"Confusion means you are at the edge of understanding. Push a little more!", zh:"搞不清楚代表你正站在理解的邊緣。再推一把！" },
+        { emoji:"🌊", en:"Even the ocean rests between waves. Rest is part of success.", zh:"連大海都在浪與浪之間休息。休息也是成功的一部分。" },
+        { emoji:"🎨", en:"You are so much more than textbooks. Your curiosity is your superpower.", zh:"你遠不止是課本。你的好奇心是你的超能力。" },
+        { emoji:"🦋", en:"Caterpillars don't quit mid-cocoon. Keep transforming.", zh:"毛毛蟲不會在繭中途放棄。繼續蛻變吧。" },
+        { emoji:"⭐", en:"Every expert was once a confused beginner. You are on your way.", zh:"每個專家都曾是迷茫的初學者。你正走在那條路上。" },
+        { emoji:"🌟", en:"Showing up when it's hard is the most powerful thing you can do.", zh:"在最艱難的時候出現，是你能做最有力量的事。" },
+        { emoji:"🎵", en:"Your brain is composing something beautiful. Give it time to finish.", zh:"你的大腦正在譜寫美麗的樂章。給它時間完成。" },
+        { emoji:"🍀", en:"Hard work compounds. Every hour you put in counts.", zh:"努力是會累積的。你付出的每一小時都算數。" },
+        { emoji:"🌈", en:"The rainbow comes after the rain. Your breakthrough is coming.", zh:"彩虹在雨後出現。你的突破就快來了。" },
+        { emoji:"💪", en:"You didn't come this far to only come this far. Keep going!", zh:"你走了這麼遠，不是只為了停在這裡。繼續前進！" },
+        { emoji:"🚀", en:"Future you is cheering for every late night you push through.", zh:"未來的你正在為你每一個熬過的夜晚喝彩。" },
+    ],
+    peer: [
+        { emoji:"🫂", en:"You don't need everyone to like you. The right people will.", zh:"你不需要讓所有人喜歡你。對的人自然會。" },
+        { emoji:"🦁", en:"Be yourself — everyone else is already taken.", zh:"做你自己——其他角色都已經有人了。" },
+        { emoji:"🌻", en:"Sunflowers don't compete with roses. Bloom in your own way.", zh:"向日葵不和玫瑰比美。用你自己的方式盛開。" },
+        { emoji:"💎", en:"Pressure from others reveals diamonds. You are a diamond.", zh:"來自他人的壓力可以磨出鑽石。你就是那顆鑽石。" },
+        { emoji:"🎭", en:"Their opinion is just one story. Write your own.", zh:"他們的看法只是一個故事。寫你自己的。" },
+        { emoji:"🛡️", en:"Fitting in is easy. Standing out takes courage — and you have it.", zh:"融入很容易。脫穎而出需要勇氣——而你有。" },
+        { emoji:"🌊", en:"Waves can't move a lighthouse. Be your own lighthouse.", zh:"浪打不倒燈塔。做你自己的燈塔。" },
+        { emoji:"🦅", en:"Eagles don't flock with pigeons. Know your worth.", zh:"老鷹不和鴿子成群。認識你自己的價值。" },
+        { emoji:"🌹", en:"Your uniqueness is not a flaw. It's your greatest gift.", zh:"你的獨特不是缺陷。那是你最大的禮物。" },
+        { emoji:"🎯", en:"The only approval you need is your own.", zh:"你唯一需要的認可，是你自己給的。" },
+        { emoji:"🌟", en:"True friends lift you up. You deserve that kind.", zh:"真正的朋友會托起你。你值得擁有這樣的人。" },
+        { emoji:"🔑", en:"Saying no is a complete sentence. Your boundaries are valid.", zh:"「不要」本身就是完整的句子。你的界線是合理的。" },
+        { emoji:"🎵", en:"March to your own beat. The right people will dance with you.", zh:"按自己的節奏前進。對的人會和你一起起舞。" },
+        { emoji:"🌈", en:"Different is dazzling. Ordinary is forgettable. Be dazzling.", zh:"與眾不同是閃耀的。普通是容易被遺忘的。閃耀吧。" },
+        { emoji:"💫", en:"Your vibe attracts your tribe. Keep being authentically you.", zh:"你的氣場吸引你的夥伴。繼續做真實的自己。" },
+        { emoji:"🌱", en:"Growth sometimes means outgrowing people. That's okay.", zh:"成長有時意味著超越某些人。這沒關係。" },
+        { emoji:"🔥", en:"People who dim your light are afraid of your shine.", zh:"試圖讓你黯淡的人，其實是怕你的光芒。" },
+        { emoji:"☀️", en:"You are not too much. You are exactly enough.", zh:"你不是太多了。你剛剛好就足夠了。" },
+    ],
+    parenting: [
+        { emoji:"🤍", en:"Their high hopes come from their deep love. You are loved.", zh:"他們高標準的背後，是深沉的愛。你是被愛著的。" },
+        { emoji:"🌱", en:"You are writing your own story, chapter by chapter. Trust the process.", zh:"你正在寫自己的故事，一章一章地。相信這個過程。" },
+        { emoji:"🦋", en:"It's okay to disappoint sometimes. Perfection was never the goal.", zh:"偶爾讓人失望是沒關係的。完美從來不是目標。" },
+        { emoji:"💬", en:"Their worry is love in disguise. And your feelings are valid too.", zh:"他們的擔心是愛的偽裝。你的感受也同樣真實有效。" },
+        { emoji:"🌟", en:"You can love them AND have your own path. Both are true.", zh:"你可以愛他們，同時走自己的路。兩者都是真的。" },
+        { emoji:"🔥", en:"Future you will thank you for the boundaries you set today.", zh:"未來的你會感謝今天的你所設下的界線。" },
+        { emoji:"🌊", en:"You carry their dreams lightly, but your own dreams matter most.", zh:"你輕輕地承載著他們的夢，但你自己的夢最重要。" },
+        { emoji:"🎯", en:"Living to please others is exhausting. Your life belongs to you.", zh:"為了取悅別人而活很累。你的人生屬於你自己。" },
+        { emoji:"🏡", en:"Home is complicated sometimes. But you are still worthy of peace.", zh:"家有時候很複雜。但你依然值得擁有平靜。" },
+        { emoji:"💪", en:"Navigating family pressure builds resilience like nothing else.", zh:"應對家庭壓力所建立的韌性，是其他事給不了的。" },
+        { emoji:"🌈", en:"You are not your parents' unfinished dreams. You are YOUR dream.", zh:"你不是父母未竟的夢想。你是你自己的夢想。" },
+        { emoji:"🌻", en:"Their love language may be pressure. Yours is growth.", zh:"他們的愛之語也許是壓力。你的是成長。" },
+        { emoji:"🎵", en:"Communicate your heart. Brave conversations lead to understanding.", zh:"說出你心中所想。勇敢的對話帶來理解。" },
+        { emoji:"⭐", en:"You don't have to earn love. You already deserve it.", zh:"你不必靠努力去贏得愛。你本來就值得。" },
+        { emoji:"🦁", en:"Standing your ground takes more courage than giving in. You are brave.", zh:"守住立場比妥協需要更大的勇氣。你很勇敢。" },
+        { emoji:"💎", en:"The pressure they give you is shaping a brilliant, resilient gem.", zh:"他們給你的壓力，正在打磨出一顆閃亮、堅韌的寶石。" },
+        { emoji:"🌙", en:"Even if they don't understand you now, you understand yourself.", zh:"就算他們現在不理解你，你理解你自己。" },
+        { emoji:"🚀", en:"Your future is bigger than any box someone tries to put you in.", zh:"你的未來比任何人試圖框住你的框架都要大。" },
+    ],
+    world: [
+        { emoji:"🌍", en:"You caring about the world means your heart is enormous.", zh:"你在乎這個世界，代表你的心很大。" },
+        { emoji:"🕊️", en:"Small kindnesses ripple outward and change the world.", zh:"微小的善意會向外擴散，改變這個世界。" },
+        { emoji:"🌱", en:"Hope is a radical act. Planting it anyway is courage.", zh:"希望本身就是一種激進的行動。依然種下希望，是勇氣。" },
+        { emoji:"🌟", en:"One candle can light a thousand others. Be that candle.", zh:"一支蠟燭可以點亮一千支。做那支蠟燭吧。" },
+        { emoji:"🔥", en:"The world needs people who feel deeply. Don't stop feeling.", zh:"這個世界需要有深刻感受的人。不要停止感受。" },
+        { emoji:"🦋", en:"You cannot save everyone, but you can make a difference for someone.", zh:"你無法拯救所有人，但你可以為某些人帶來改變。" },
+        { emoji:"🌈", en:"History is full of dark chapters — and humans who wrote the dawn.", zh:"歷史裡有許多黑暗的篇章，也有寫下黎明的人類。" },
+        { emoji:"💪", en:"Your concern is the first step toward being part of the solution.", zh:"你的憂慮是成為解決方案一部分的第一步。" },
+        { emoji:"☀️", en:"The fact that you care makes you already part of what's good.", zh:"你在乎這件事，本身就讓你成為善良的一部分。" },
+        { emoji:"🌻", en:"Tend to your corner of the garden. It matters more than you know.", zh:"照顧好你那一角的花園。這比你想像的更重要。" },
+        { emoji:"🎯", en:"You don't have to fix it all today. Choose one thing and start.", zh:"你不必今天就全部解決。選一件事，然後開始。" },
+        { emoji:"💙", en:"Feeling overwhelmed by the world's pain means you are deeply human.", zh:"被世界的痛苦壓垮，代表你是一個非常有人性的人。" },
+        { emoji:"🌊", en:"The ocean looks huge, but it's made of drops — just like change.", zh:"海洋看起來龐大，但它是由一滴一滴組成的——改變也是。" },
+        { emoji:"🔑", en:"Take breaks from news. Protecting your mental health is activism too.", zh:"放下新聞休息一下。保護你的心理健康也是一種行動。" },
+        { emoji:"🌙", en:"Dark nights don't last forever. Sunrise always follows.", zh:"黑暗的夜晚不會永遠持續。黎明總會到來。" },
+        { emoji:"✨", en:"Being kind in a harsh world is a revolutionary act.", zh:"在冷漠的世界裡保持善良，是一種革命性的行為。" },
+        { emoji:"🦅", en:"Rise above despair. Your perspective from above brings clarity.", zh:"超越絕望。你從高處俯瞰的視角帶來清晰。" },
+        { emoji:"💫", en:"Your generation WILL find answers. We believe in you.", zh:"你們這一代人一定會找到答案的。我們相信你們。" },
+    ],
+    relationship: [
+        { emoji:"💛", en:"Not every connection is meant to last. Some teach, some stay.", zh:"不是每段關係都要長久。有些是來教你的，有些是來陪你的。" },
+        { emoji:"🌱", en:"Being misunderstood hurts. But the right people will get you.", zh:"被誤解很痛。但對的人會懂你。" },
+        { emoji:"🦋", en:"A friendship that feels like work might need to rest.", zh:"一段讓你覺得很費力的友誼，也許需要休息一下。" },
+        { emoji:"🌊", en:"You deserve friends who cheer for you. Keep looking — they exist.", zh:"你值得有為你喝彩的朋友。繼續找——他們存在的。" },
+        { emoji:"💪", en:"Reaching out first is brave. Vulnerability is a strength.", zh:"主動聯絡需要勇氣。脆弱是一種力量。" },
+        { emoji:"🌟", en:"Conflict is not the end. It's often the beginning of something deeper.", zh:"衝突不是結束。它往往是更深連結的開始。" },
+        { emoji:"🎯", en:"You can't control others — but you can control how you show up.", zh:"你無法控制別人，但你可以掌控你自己如何出現。" },
+        { emoji:"🔥", en:"Loving yourself makes you a better friend, partner, and human.", zh:"愛自己，讓你成為更好的朋友、伴侶和人。" },
+        { emoji:"🌈", en:"It's okay to outgrow some friendships. Growth isn't betrayal.", zh:"超越某些友誼是沒關係的。成長不是背叛。" },
+        { emoji:"🤍", en:"The loneliness you feel now won't last. Connection is coming.", zh:"你現在感受到的孤獨不會持續。連結即將到來。" },
+        { emoji:"💬", en:"Say what you mean gently. Honest love is the best love.", zh:"溫柔地說出你的心意。誠實的愛是最好的愛。" },
+        { emoji:"🌻", en:"Boundaries in friendship are healthy, not mean.", zh:"在友誼中設立界線是健康的，不是無情的。" },
+        { emoji:"✨", en:"You will find your people. Some friendships are worth waiting for.", zh:"你會找到你的同類。有些友誼值得等待。" },
+        { emoji:"🎵", en:"Every relationship teaches you more about the song you are.", zh:"每一段關係都讓你更了解你自己這首歌。" },
+        { emoji:"🦁", en:"Setting boundaries isn't building walls. It's building a gate.", zh:"設立界線不是築牆。是在建一扇門。" },
+        { emoji:"💎", en:"You are worthy of love. Exactly as you are. Today.", zh:"你值得被愛。就是現在的你。今天。" },
+        { emoji:"🌙", en:"Healing from a broken friendship takes time. Be gentle with yourself.", zh:"從破碎的友誼中療癒需要時間。對自己溫柔一點。" },
+        { emoji:"🚀", en:"The best relationship you'll ever have starts with yourself.", zh:"你將擁有的最好的關係，從與自己的關係開始。" },
+    ],
+    future: [
+        { emoji:"🔮", en:"Not knowing your path is not being lost. It's being open.", zh:"不知道前路不代表迷路。那代表你是開放的。" },
+        { emoji:"🚀", en:"Your future self is rooting for every brave step you take today.", zh:"未來的你正在為你今天每一個勇敢的步伐加油。" },
+        { emoji:"🌱", en:"Uncertainty is where possibility lives. Lean into it.", zh:"不確定性是可能性存在的地方。向它靠近。" },
+        { emoji:"🌟", en:"You don't need a 10-year plan. Just a next step.", zh:"你不需要十年計劃。只需要下一步。" },
+        { emoji:"🦋", en:"Some of the best chapters in life weren't planned at all.", zh:"人生中最好的篇章，往往是完全沒有計劃的。" },
+        { emoji:"🌊", en:"Rivers don't plan their path to the sea. They just flow.", zh:"河流不規劃通往大海的路徑。它們只是流淌。" },
+        { emoji:"💡", en:"Your curiosity is a compass. Follow what lights you up.", zh:"你的好奇心是指南針。追隨讓你發光的事物。" },
+        { emoji:"🎯", en:"The future is built from TODAY's small, brave choices.", zh:"未來是由今天每一個微小、勇敢的選擇建構的。" },
+        { emoji:"☀️", en:"You have survived every 'I don't know what to do' so far.", zh:"到目前為止，你撐過了每一個「我不知道該怎麼辦」。" },
+        { emoji:"🌈", en:"What feels like chaos now may be the origin story of something great.", zh:"現在感覺像混亂的，可能是某件偉大事物的起源故事。" },
+        { emoji:"💪", en:"Resilience is built exactly at the edge of your comfort zone.", zh:"韌性恰恰在你舒適圈的邊緣建立起來的。" },
+        { emoji:"🌻", en:"You are more prepared than you think. Trust your own story.", zh:"你比你想的更有準備。相信你自己的故事。" },
+        { emoji:"🎵", en:"Life is improvised jazz, not a written score. Play your notes.", zh:"人生是即興爵士，不是寫好的樂譜。演奏你的音符。" },
+        { emoji:"🦅", en:"Eagles soar highest when the winds are strongest. Rise.", zh:"老鷹在最強的風中飛得最高。振翅高飛吧。" },
+        { emoji:"✨", en:"Your potential is not limited by your current circumstances.", zh:"你的潛力不受限於你現在的處境。" },
+        { emoji:"💎", en:"Diamonds are made under pressure. Your future is brilliant.", zh:"鑽石在壓力下形成。你的未來閃閃發光。" },
+        { emoji:"🌙", en:"Stars only shine in the dark. Your moment is coming.", zh:"星星只在黑暗中閃亮。你的時刻正在到來。" },
+        { emoji:"🔥", en:"You have survived your worst day so far. Tomorrow holds new light.", zh:"你撐過了迄今最糟糕的一天。明天有新的光。" },
+    ],
+    overwhelmed: [
+        { emoji:"🌊", en:"You don't have to do it all today. Just breathe. Just today.", zh:"你不需要今天做完所有事。只要呼吸。只是今天。" },
+        { emoji:"🐢", en:"Slow is not failure. Even turtles finish the race.", zh:"慢不是失敗。連烏龜都能完成比賽。" },
+        { emoji:"🌱", en:"One thing. Just one tiny thing. Then rest. That's enough.", zh:"一件事。只是一件小事。然後休息。這就夠了。" },
+        { emoji:"🤍", en:"It's okay to ask for help. Strength knows when to reach out.", zh:"尋求幫助是可以的。力量知道何時要伸出手。" },
+        { emoji:"☀️", en:"You are not behind. You are exactly where you need to be.", zh:"你沒有落後。你正好在你需要在的地方。" },
+        { emoji:"🌙", en:"Rest is productive. Your body and mind need it to function.", zh:"休息是有生產力的。你的身心需要它才能運作。" },
+        { emoji:"🎯", en:"Prioritize ruthlessly. Not everything is equally urgent.", zh:"毫不留情地排優先順序。不是所有事都同樣緊急。" },
+        { emoji:"💙", en:"Feeling overwhelmed means you care deeply. That's beautiful.", zh:"感到被壓垮代表你深深在乎。這很美。" },
+        { emoji:"🌈", en:"Even storms pass. This weight will lift — promise.", zh:"連暴風雨也會過去。這份重量會減輕的——承諾。" },
+        { emoji:"🦋", en:"Chaos before clarity is normal. The butterfly knows.", zh:"清晰之前的混亂是正常的。蝴蝶懂得這道理。" },
+        { emoji:"🔥", en:"You are not behind in life. There is no universal schedule.", zh:"你在人生中沒有落後。人生沒有統一的時程表。" },
+        { emoji:"✨", en:"Every to-do list has a done list on the other side.", zh:"每個待辦清單的另一面，都有一張已完成清單。" },
+        { emoji:"💪", en:"You've handled 100% of your hardest days. This one too.", zh:"你解決了100%最艱難的日子。這個也一樣。" },
+        { emoji:"🌻", en:"Delete three things from your list. Permission granted.", zh:"從你的清單上刪掉三件事。許可已授予。" },
+        { emoji:"🎵", en:"Put on a song. Take 3 deep breaths. The world can wait 3 minutes.", zh:"放一首歌。深呼吸三次。世界可以等三分鐘。" },
+        { emoji:"🌟", en:"You are doing SO much more than you give yourself credit for.", zh:"你做的遠比你認可自己的多得多。" },
+        { emoji:"🏡", en:"Give yourself permission to be imperfect today. Tomorrow is fresh.", zh:"允許自己今天不完美。明天是嶄新的。" },
+        { emoji:"🦁", en:"Even lions sleep 20 hours a day. Rest is power.", zh:"連獅子每天都睡20小時。休息是力量。" },
+    ],
+    exhausted: [
+        { emoji:"😴", en:"Rest is not laziness. Rest is medicine.", zh:"休息不是懶惰。休息是藥。" },
+        { emoji:"🌙", en:"Your body is sending you love in the form of tiredness. Listen.", zh:"你的身體正在用疲憊的方式向你傳遞愛。聆聽它。" },
+        { emoji:"🛌", en:"Sleep is the most powerful recovery tool you own. Use it.", zh:"睡眠是你擁有的最強大的恢復工具。使用它。" },
+        { emoji:"🤍", en:"Pushing through is sometimes brave. Stopping is sometimes braver.", zh:"堅持有時候是勇敢的。停下來有時候是更勇敢的。" },
+        { emoji:"☀️", en:"Even the sun sets every night. Setting is not giving up.", zh:"連太陽每晚都會落下。落下不是放棄。" },
+        { emoji:"🌿", en:"Water yourself like a plant. Hydrate, rest, sunlight.", zh:"像澆花一樣照顧自己。補水、休息、曬曬太陽。" },
+        { emoji:"🌊", en:"The sea is always refilling. You can refill too.", zh:"大海永遠在補充自己。你也可以補充自己。" },
+        { emoji:"💪", en:"Your tiredness is evidence of your effort. That effort matters.", zh:"你的疲憊是你努力的證明。那份努力很重要。" },
+        { emoji:"🌱", en:"Even seeds need dark, still earth to grow. Rest and grow.", zh:"連種子也需要黑暗、靜止的土壤才能生長。休息，然後成長。" },
+        { emoji:"🔥", en:"You cannot pour from an empty cup. Refill first.", zh:"你無法從空的杯子倒出東西。先補充自己。" },
+        { emoji:"🎯", en:"Cancel something. One thing off the list won't break your world.", zh:"取消一件事。清單上少一件事不會讓你的世界崩潰。" },
+        { emoji:"💙", en:"Gentle movement, good food, kind thoughts. That's enough for today.", zh:"輕柔的活動、好的食物、善待自己的想法。今天這樣就夠了。" },
+        { emoji:"🌈", en:"You've been strong for so long. Let someone be strong for you today.", zh:"你已經堅強很久了。今天讓別人為你堅強一下。" },
+        { emoji:"🌟", en:"Resting and recharging IS productive. Don't let anyone tell you otherwise.", zh:"休息和充電就是有生產力的。不要讓任何人告訴你不是。" },
+        { emoji:"🦋", en:"Butterflies rest between flights too. Rest without guilt.", zh:"蝴蝶在飛行間也會休息。無愧地休息吧。" },
+        { emoji:"🎵", en:"Put down the weight for now. The world will still be there after your nap.", zh:"暫時放下這份重擔。睡完午覺後世界還在的。" },
+        { emoji:"✨", en:"Being tired is human. Be gentle with your very human self.", zh:"感到疲憊是人之常情。對你非常人性的自己溫柔一點。" },
+        { emoji:"🌙", en:"Tomorrow's you will have more energy. Give today's you some grace.", zh:"明天的你會有更多能量。今天的你，給自己一點寬容。" },
+    ],
+    pessimistic: [
+        { emoji:"🌱", en:"One green shoot in winter is proof spring is coming.", zh:"冬天裡的一抹嫩綠，是春天即將到來的證明。" },
+        { emoji:"🌈", en:"Your brain is protecting you with pessimism. Thank it, then let hope in.", zh:"你的大腦用悲觀保護你。感謝它，然後讓希望進來。" },
+        { emoji:"☀️", en:"The sun rises every single day — even after the darkest nights.", zh:"太陽每天都升起——即使在最黑暗的夜晚之後。" },
+        { emoji:"💛", en:"Hope is not naive. It's the most courageous thing there is.", zh:"希望不是幼稚。它是最勇敢的事情。" },
+        { emoji:"🌊", en:"Even the sea pulls back before it surges forward. So will you.", zh:"連大海在湧上來之前也會退後。你也一樣。" },
+        { emoji:"🔥", en:"Pessimism comes from pain. Your pain is real. So is your resilience.", zh:"悲觀來自痛苦。你的痛苦是真實的。你的韌性也是。" },
+        { emoji:"🌟", en:"Look for ONE small good thing today. Just one. It's there.", zh:"今天找一件小的好事。只要一件。它在那裡的。" },
+        { emoji:"🦋", en:"Transformation looks like destruction from the inside. Trust the process.", zh:"從內部看，蛻變看起來像毀滅。相信這個過程。" },
+        { emoji:"💎", en:"Dark times polish character like nothing else. You are being polished.", zh:"黑暗的時光像任何事都無法替代的方式磨礪品格。你正在被磨礪。" },
+        { emoji:"🎯", en:"Challenge one negative thought today. Just one. That's brave.", zh:"今天挑戰一個負面的想法。只要一個。這很勇敢。" },
+        { emoji:"💪", en:"You've been surprised by good things before. It can happen again.", zh:"你以前曾被好事驚喜過。這可以再次發生。" },
+        { emoji:"🌻", en:"Sunflowers always face the light. You can practice that too.", zh:"向日葵總是面向光。你也可以練習這樣做。" },
+        { emoji:"🎵", en:"Put on a song you love. Let beauty remind you it still exists.", zh:"放一首你喜歡的歌。讓美好提醒你它仍然存在。" },
+        { emoji:"🌙", en:"Night and day take turns. Your light turn is coming.", zh:"黑夜和白天輪流交替。屬於你的光明時刻即將到來。" },
+        { emoji:"🤍", en:"Being pessimistic doesn't make you weak. It makes you human.", zh:"悲觀不代表你軟弱。那代表你是人。" },
+        { emoji:"🌈", en:"You have survived your worst day before. You can again.", zh:"你以前撐過了最糟糕的一天。你可以再一次。" },
+        { emoji:"✨", en:"Hope isn't about certainty. It's about choosing to take the next step.", zh:"希望不是關於確定性。它是關於選擇邁出下一步。" },
+        { emoji:"🚀", en:"One day you'll look back and say: that was the turning point.", zh:"有一天你會回頭說：那是轉折點。" },
+    ],
+    impostor: [
+        { emoji:"💡", en:"The fact you question yourself shows you take quality seriously.", zh:"你質疑自己這件事，說明你認真對待品質。" },
+        { emoji:"🌟", en:"Everyone around you has doubts too. You are in good company.", zh:"你周圍的每個人也都有懷疑。你並不孤單。" },
+        { emoji:"💪", en:"You earned your place. Your achievements are real. Own them.", zh:"你贏得了你的位置。你的成就是真實的。擁有它們。" },
+        { emoji:"🔥", en:"Being a beginner is brave. Not everyone dares to start.", zh:"作為初學者是勇敢的。不是每個人都敢開始。" },
+        { emoji:"🌈", en:"You don't need to know everything. Curiosity is your credential.", zh:"你不需要什麼都懂。好奇心是你的資歷。" },
+        { emoji:"🌻", en:"Doubt yourself AND do it anyway. That's what courage looks like.", zh:"懷疑自己，同時依然去做。這就是勇氣的樣子。" },
+        { emoji:"💎", en:"You don't have to be the best. You just have to be your best.", zh:"你不必是最好的。你只需要是你最好的樣子。" },
+        { emoji:"🎯", en:"Mistakes are data, not verdicts. Keep experimenting.", zh:"錯誤是數據，不是判決。繼續實驗。" },
+        { emoji:"🌱", en:"Progress over perfection. You are already further than yesterday.", zh:"進步重於完美。你已經比昨天走得更遠了。" },
+        { emoji:"☀️", en:"You were chosen for a reason. Believe the people who believe in you.", zh:"你是有原因被選中的。相信那些相信你的人。" },
+        { emoji:"🦋", en:"Feeling like a fraud is a sign you care about doing good work.", zh:"感覺自己是騙子，是你在乎做好工作的信號。" },
+        { emoji:"🌊", en:"Even Olympic athletes feel nervous. Nerves mean you care.", zh:"就連奧運選手也會緊張。緊張意味著你在乎。" },
+        { emoji:"🎵", en:"Your voice, perspective, and experience are unique. Share them.", zh:"你的聲音、觀點和經驗是獨特的。分享它們。" },
+        { emoji:"💙", en:"You belong. Not because you're perfect, but because you're you.", zh:"你屬於這裡。不是因為你完美，而是因為你是你。" },
+        { emoji:"🚀", en:"The impostor feeling shrinks every time you push through it.", zh:"每次你克服它，冒牌者的感覺就會縮小一點。" },
+        { emoji:"🌙", en:"Be kind to the version of you that's still learning.", zh:"對還在學習中的那個版本的你溫柔一點。" },
+        { emoji:"🦁", en:"Show up as you are. Your authentic self is your greatest strength.", zh:"以真實的自己出現。真實的你是你最大的力量。" },
+        { emoji:"✨", en:"You are not a fraud. You are a work in progress. Big difference.", zh:"你不是騙子。你是一個還在進行中的作品。差別很大。" },
+    ],
+    social: [
+        { emoji:"📱", en:"Social media is a highlight reel, not real life. You know this.", zh:"社群媒體是精華片段，不是真實生活。你知道這一點。" },
+        { emoji:"💛", en:"You are enough, even when the algorithm says otherwise.", zh:"你已經足夠了，即使演算法說不是。" },
+        { emoji:"🌱", en:"Log off. Go outside. Touch grass. Seriously, it works.", zh:"登出。出去走走。接觸大自然。說真的，這有用。" },
+        { emoji:"🌟", en:"Your worth is not measured in likes, shares, or followers.", zh:"你的價值不是用按讚、分享或追蹤者來衡量的。" },
+        { emoji:"🔥", en:"Comparing your blooper reel to their highlights isn't fair to you.", zh:"用你的NG片段和別人的精華比較，對你不公平。" },
+        { emoji:"🦁", en:"Real connection beats virtual validation every single time.", zh:"真實的連結每次都勝過虛擬的認可。" },
+        { emoji:"☀️", en:"The 'perfect' life you see? It took 47 tries and a filter.", zh:"你看到的「完美」生活？它拍了47次，還加了濾鏡。" },
+        { emoji:"🌊", en:"Unfollow accounts that make you feel small. You deserve to feel big.", zh:"取消追蹤讓你感到渺小的帳號。你值得感到偉大。" },
+        { emoji:"💙", en:"Your authentic imperfect life is infinitely more interesting than a curated one.", zh:"你真實不完美的生活，比精心策劃的更有趣無數倍。" },
+        { emoji:"🌻", en:"The best moments in life can't be photographed. Live them.", zh:"生活中最美好的時刻是無法被拍照的。好好活在其中。" },
+        { emoji:"🎯", en:"Set a social media limit today. Your peace of mind will thank you.", zh:"今天設定社群媒體限制。你的內心平靜會感謝你。" },
+        { emoji:"🌈", en:"You don't owe anyone a performance. Just be.", zh:"你不欠任何人一場表演。只需要存在。" },
+        { emoji:"🎵", en:"Close the app. Open a book. Your brain needs different food.", zh:"關掉應用程式。打開一本書。你的大腦需要不同的養分。" },
+        { emoji:"✨", en:"Your life offline is your real life. Make it beautiful.", zh:"你線下的生活是你真實的生活。讓它變得美好。" },
+        { emoji:"🌙", en:"FOMO is a trick your brain plays. The party you miss is rarely that good.", zh:"FOMO是你大腦玩的把戲。你錯過的派對很少真的那麼好。" },
+        { emoji:"💪", en:"Confidence built on real experience outlasts any viral moment.", zh:"建立在真實經驗上的自信，比任何爆紅的時刻都更持久。" },
+        { emoji:"🌟", en:"Your story doesn't need an audience to be meaningful.", zh:"你的故事不需要觀眾就有意義。" },
+        { emoji:"🦋", en:"Growth happens in real life, not in comment sections.", zh:"成長發生在真實生活中，不是在留言區。" },
+    ],
+    lost: [
+        { emoji:"🧭", en:"Being lost means you left the familiar. That's already brave.", zh:"迷路意味著你離開了熟悉的地方。這本身就已經很勇敢了。" },
+        { emoji:"🌱", en:"Not knowing is the beginning of every great discovery.", zh:"不知道是每一個偉大發現的開始。" },
+        { emoji:"🔮", en:"Your purpose doesn't have to arrive fully formed. Let it evolve.", zh:"你的使命不必一開始就完整呈現。讓它慢慢演變。" },
+        { emoji:"💡", en:"What made you happy as a child? Follow that thread.", zh:"你小時候什麼讓你快樂？沿著那條線索走。" },
+        { emoji:"🌊", en:"Rivers don't ask where they're going. They just flow toward the ocean.", zh:"河流不問自己要去哪裡。它們只是流向大海。" },
+        { emoji:"🌟", en:"Purpose is found through action, not through waiting.", zh:"使命是透過行動找到的，不是透過等待。" },
+        { emoji:"🦋", en:"Being lost is just the in-between chapter before a breakthrough.", zh:"迷失只是突破之前的過渡篇章。" },
+        { emoji:"🎯", en:"Try things. Fail. Try again. Purpose reveals itself in the trying.", zh:"嘗試。失敗。再試。使命在嘗試中顯現自己。" },
+        { emoji:"🌈", en:"You are not behind. There is no map and no right timeline.", zh:"你沒有落後。沒有地圖，也沒有正確的時間表。" },
+        { emoji:"🔥", en:"The detours in life are often where the best stories happen.", zh:"人生中的彎路往往是最好故事發生的地方。" },
+        { emoji:"☀️", en:"Every great journey started with someone who didn't know where they were going.", zh:"每一段偉大的旅程，都從一個不知道自己要去哪裡的人開始。" },
+        { emoji:"💪", en:"You don't need to have it figured out. Just take the next step.", zh:"你不需要弄清楚所有事。只需邁出下一步。" },
+        { emoji:"🌻", en:"Water your interests. See which ones grow the tallest.", zh:"澆灌你的興趣。看看哪個長得最高。" },
+        { emoji:"🎵", en:"Some of the best songs were written by artists who had no plan.", zh:"有些最好的歌曲是沒有計劃的藝術家寫出來的。" },
+        { emoji:"🌙", en:"Rest in the not-knowing. The answer is composing itself.", zh:"在不知道中休息。答案正在醞釀中。" },
+        { emoji:"💎", en:"You're not lost — you're exploring. There's a difference.", zh:"你不是迷路了——你是在探索。這有區別。" },
+        { emoji:"✨", en:"Your path doesn't have to look like anyone else's. Make it yours.", zh:"你的路不必看起來像任何人的。讓它成為你的。" },
+        { emoji:"🚀", en:"The greatest adventures begin exactly where the map ends.", zh:"最偉大的冒險恰好在地圖結束的地方開始。" },
+    ],
+};
 
-    <script>
-        // --- DATA RESTORED: 100% Match from your Screenshot 9.24.44 AM ---
-        const negativeData = [
+const negativeData = [
             "I'm swamped with work.\n我被段考、社團成發和競賽準備給淹沒了。",
             "I'm having a bad hair day.\n今天諸事不順，睡過頭、考砸了，真是個厭世日。",
             "I've spread myself too thin.\n我分身乏術，一個人要扛太多責任。",
@@ -266,272 +595,403 @@
             "記憶體不足。\nBrain shows 'insufficient memory'.",
             "只想時光倒流。\nWant to turn back time."
         ];
-        
-        const colors = ['var(--sticker-1)', 'var(--sticker-2)', 'var(--sticker-3)', 'var(--sticker-4)', 'var(--sticker-5)'];
-        const shapes = ['shape-cloud', 'shape-blob', 'shape-egg', 'shape-wonky'];
+const wArea=['academic','overwhelmed','overwhelmed','exhausted','relationship','impostor','academic','pessimistic','exhausted','academic','peer','pessimistic','overwhelmed','peer','academic','exhausted','academic','academic','academic','academic','academic','academic','exhausted','lost'];
+const kw={academic:/考|成績|作業|功課|讀書|exam|test/i,peer:/同學|朋友|比較|組員/,parenting:/爸|媽|父母|家長|家人/,world:/世界|戰爭|氣候|新聞/,relationship:/吵架|關係|喜歡|分手/,future:/未來|升學|志願|以後/,overwhelmed:/太多|壓力|忙|崩潰/,exhausted:/累|睡|疲/,pessimistic:/絕望|悲觀|沒希望|難過/,impostor:/不夠好|廢|失敗|沒用/,social:/IG|社群|臉書|追蹤|限動|按讚/i,lost:/迷|方向|不知道|意義/};
+const tints=['t0','t1','t2','t3'];
+const $=id=>document.getElementById(id);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const picks=new Set();           // chip elements currently selected
+let busy=false;
 
-        // --- INIT WALL ---
-        const wallGrid = document.getElementById('wallGrid');
-        negativeData.forEach((text, i) => {
-            const card = document.createElement('div');
-            card.className = `note-card ${shapes[i % shapes.length]}`;
-            card.innerText = text; // Will handle \n correctly due to white-space: pre-wrap
-            card.style.backgroundColor = colors[i % colors.length];
-            card.style.transform = `rotate(${(Math.random() * 10) - 5}deg)`;
-            card.dataset.color = colors[i % colors.length];
-            card.onclick = () => card.classList.toggle('selected');
-            wallGrid.appendChild(card);
-        });
+function split(s){
+  const en=[],zh=[];
+  s.split('\n').forEach(l=>{l=l.trim();if(!l)return;
+    const m=l.match(/[A-Za-z][A-Za-z0-9'’.,!? ]*[A-Za-z.!?']/);
+    if(m){en.push(m[0].trim());const r=l.replace(m[0],'').trim();if(r)zh.push(r)}else zh.push(l)});
+  return {en:en.join(' '),zh:zh.join(' ')};
+}
+function count(){const n=picks.size+($('own').value.trim()?1:0);$('count').textContent='Selected 已選：'+n;if(n)$('msg').textContent=''}
+function toggle(b){const on=!picks.has(b);on?picks.add(b):picks.delete(b);b.setAttribute('aria-pressed',on);count()}
+negativeData.forEach((s,i)=>{
+  const {en,zh}=split(s),b=document.createElement('button');
+  b.className='chip worry';b.type='button';b.dataset.area=wArea[i];b.setAttribute('aria-pressed','false');
+  b.innerHTML=`<span><span class="wz">${zh}</span><span class="we">${en}</span></span>`;
+  b.onclick=()=>toggle(b);$('worries').appendChild(b);
+});
+areas.forEach(a=>{
+  const [en,zh]=a.label.split('\n'),i=en.indexOf(' '),b=document.createElement('button');
+  b.className='chip';b.type='button';b.dataset.area=a.key;b.setAttribute('aria-pressed','false');
+  b.innerHTML=`<span class="ico" aria-hidden="true">${en.slice(0,i)}</span><span><span class="en">${en.slice(i+1)}</span><span class="zh">${zh}</span></span>`;
+  b.onclick=()=>toggle(b);$('chips').appendChild(b);
+});
+$('own').addEventListener('input',count);
 
-        // --- AUDIO SYSTEM ---
-        let audioCtx;
-        
-        function initAudio() {
-            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-            if (audioCtx.state === 'suspended') audioCtx.resume();
-        }
+/* sound */
+let ctx,soundOn=true;
+$('soundBtn').onclick=e=>{soundOn=!soundOn;e.target.setAttribute('aria-pressed',soundOn);e.target.textContent=soundOn?'Sound on 聲音開':'Sound off 聲音關'};
+function audio(){ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.resume();return ctx}
+function chime(f){if(!soundOn)return;try{const c=audio();f.forEach((x,i)=>{const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+i*.09;o.frequency.value=x;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.14,t+.04);g.gain.exponentialRampToValueAtTime(.001,t+1.1);o.connect(g).connect(c.destination);o.start(t);o.stop(t+1.2)})}catch(e){}}
+function shredSound(sec){if(!soundOn)return;try{const c=audio(),n=c.sampleRate*sec,buf=c.createBuffer(1,n,c.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=buf;f.type='bandpass';f.frequency.value=2200;g.gain.setValueAtTime(.07,c.currentTime);g.gain.linearRampToValueAtTime(0,c.currentTime+sec);s.connect(f).connect(g).connect(c.destination);s.start()}catch(e){}}
 
-        // Shred Noise
-        function playShredSound(duration) {
-            const bufferSize = audioCtx.sampleRate * duration;
-            const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-            const data = buffer.getChannelData(0);
-            let lastOut = 0;
-            for (let i = 0; i < bufferSize; i++) {
-                const white = Math.random() * 2 - 1;
-                data[i] = (lastOut + (0.02 * white)) / 1.02;
-                lastOut = data[i];
-                data[i] *= 4.0; 
+function fly(el){
+  const r=el.getBoundingClientRect(),slot=document.querySelector('.rig-bar').getBoundingClientRect(),g=document.createElement('div');
+  g.className='ghost';Object.assign(g.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
+  document.body.appendChild(g);
+  requestAnimationFrame(()=>Object.assign(g.style,{left:slot.left+slot.width/2+'px',top:slot.top+'px',width:'6px',height:'6px',opacity:0}));
+  setTimeout(()=>g.remove(),650);
+}
+const stripCols=['#D4A23C','#9DBBA9','#9FB3CC','#CFA7A0','#EFE6CC'];
+function strip(){
+  const z=$('strips'),s=document.createElement('div'),w=z.clientWidth;
+  s.className='strip';s.style.left=(w*.1+Math.random()*w*.8)+'px';s.style.background=stripCols[Math.floor(Math.random()*5)];
+  z.appendChild(s);
+  const d=500+Math.random()*500;
+  s.animate([{transform:'translateY(0) rotate(0)',opacity:1},{transform:`translateY(110px) rotate(${Math.random()*200-100}deg)`,opacity:0}],{duration:d,easing:'ease-in',fill:'forwards'});
+  setTimeout(()=>s.remove(),d);
+}
+function pluses(){
+  const L=$('plusLayer');
+  for(let i=0;i<26;i++){const p=document.createElement('span');p.className='plus';p.textContent='+';
+    p.style.cssText=`left:${Math.random()*98}%;top:${Math.random()*95}%;font-size:${.9+Math.random()*1.6}rem;--t:${3+Math.random()*4}s`;L.appendChild(p)}
+}
+
+function pickAreas(){
+  const c={};const add=(k,n)=>{if(notes[k])c[k]=(c[k]||0)+n};
+  picks.forEach(b=>add(b.dataset.area,b.classList.contains('worry')?1:2));
+  const txt=$('own').value.trim();
+  if(txt)Object.keys(kw).forEach(k=>kw[k].test(txt)&&add(k,1));
+  if(!Object.keys(c).length)Object.keys(notes).sort(()=>Math.random()-.5).slice(0,3).forEach(k=>c[k]=2);
+  return c;
+}
+function renderNotes(c){
+  const all=[];
+  Object.entries(c).forEach(([k,n])=>all.push(...[...notes[k]].sort(()=>Math.random()-.5).slice(0,Math.min(4,Math.max(2,n)))));
+  all.sort(()=>Math.random()-.5);
+  const wrap=document.createElement('div');wrap.className='notes';
+  all.forEach((n,i)=>{const a=document.createElement('article');a.className='note '+tints[i%4];
+    a.style.setProperty('--tilt',(Math.random()*3-1.5).toFixed(2)+'deg');a.style.setProperty('--d',i*70+'ms');
+    a.innerHTML=`<span class="ico" aria-hidden="true">${n.emoji}</span><p class="zh">${n.zh}</p><p class="en">${n.en}</p>`;wrap.appendChild(a)});
+  $('notes').replaceChildren(wrap);
+}
+
+function run(){
+  if(busy)return;
+  const txt=$('own').value.trim();
+  if(!picks.size&&!txt){$('msg').textContent='Choose or write something to let go of first. 請先選擇或寫下一件事。';return}
+  busy=true;const btn=$('mainBtn'),app=$('app'),k=reduce?0:1;
+  const areasUsed=pickAreas(),els=[...picks];if(txt)els.push($('own'));
+  btn.disabled=true;btn.firstChild.textContent='Shredding… ';btn.querySelector('small').textContent='粉碎中';
+  app.classList.add('is-shredding');shredSound(2.2);mode='shred';
+  const step=Math.min(220,1400/els.length)*k;
+  els.forEach((el,i)=>setTimeout(()=>{
+    if(!reduce)fly(el);
+    if(el.id==='own'){$('own').value=''}else{el.setAttribute('aria-pressed','false');if(el.classList.contains('worry'))el.classList.add('gone')}
+  },i*step));
+  const iv=reduce?0:setInterval(strip,70);
+  const shredEnd=els.length*step+1000*k;
+  setTimeout(()=>{
+    clearInterval(iv);picks.clear();count();
+    app.classList.remove('is-shredding');app.classList.add('is-charging');
+    btn.firstChild.textContent='Charging… ';btn.querySelector('small').textContent='充電中';
+    chime([523.25,659.25,783.99]);mode='charge';
+  },shredEnd);
+  setTimeout(()=>{
+    app.classList.remove('is-charging');app.classList.add('is-lit');
+    const r=document.createElement('span');r.className='ring';document.querySelector('.sun').appendChild(r);setTimeout(()=>r.remove(),1100);
+    chime([293.66,369.99,440,587.33,783.99]);burst(80);mode='idle';
+    if(!reduce)pluses();
+    renderNotes(areasUsed);$('accept').classList.add('on');
+    btn.disabled=false;btn.firstChild.textContent='Shred more ';btn.querySelector('small').textContent='再放下一些';busy=false;
+    if(matchMedia('(min-width:960px)').matches)$('notes').scrollTo({top:0});else $('wall').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
+  },shredEnd+1300*k);
+}
+$('mainBtn').onclick=run;
+
+function openDlg(){$('overlay').classList.add('show');$('closeBtn').focus();chime([293.66,369.99,440,587.33])}
+function closeDlg(){
+  $('overlay').classList.remove('show');
+  $('notes').innerHTML='<div class="empty"><b>Nothing here yet.</b>Choose what to let go of, then shred it. Your notes will show up here. You can also draw a lot any time. 選好要放下的事，按下粉碎，便條就會出現在這裡。也可以隨時抽一支籤。</div>';
+  $('accept').classList.remove('on');$('app').classList.remove('is-lit');$('plusLayer').innerHTML='';
+  document.querySelectorAll('.chip.gone').forEach(c=>c.classList.remove('gone'));
+  $('mainBtn').firstChild.textContent='Shred it and recharge ';$('mainBtn').querySelector('small').textContent='粉碎它，為自己充電';
+  scrollTo({top:0,behavior:reduce?'auto':'smooth'});
+}
+$('acceptBtn').onclick=openDlg;$('closeBtn').onclick=closeDlg;
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('overlay').classList.contains('show'))closeDlg()});
+
+/* ── energy flow: slot → Receive panel. ink-blue worry turns gold along the way ── */
+const cv=$('flow'),gx=cv.getContext('2d');let W,H,dpr;
+function fit(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;gx.setTransform(dpr,0,0,dpr,0,0)}
+addEventListener('resize',fit);fit();
+function sprite(c){const k=document.createElement('canvas');k.width=k.height=48;const x=k.getContext('2d'),r=x.createRadialGradient(24,24,0,24,24,24);r.addColorStop(0,c+'ff');r.addColorStop(.35,c+'88');r.addColorStop(1,c+'00');x.fillStyle=r;x.fillRect(0,0,48,48);return k}
+const spGold=sprite('#D4A23C'),spInk=sprite('#5B6B86');
+let mode='idle',acc=0,flowP=[],chg=0,lastT=performance.now(),chgShown=0;
+const rate={idle:1.4,shred:16,charge:34};
+const speed={idle:.26,shred:.42,charge:.7};
+function route(){
+  const rr=document.querySelector('.rig-bar').getBoundingClientRect(),w=$('wall').getBoundingClientRect(),cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+  if(innerWidth>=960){
+    const a={x:rr.left+rr.width/2,y:cl(rr.bottom+4,10,H-10)},b={x:w.left,y:w.top+w.height*.42},dx=b.x-a.x;
+    return [a,{x:a.x+dx*.2,y:a.y+140},{x:b.x-dx*.4,y:b.y+(a.y+140-b.y)*.3},b];
+  }
+  const a={x:rr.left+rr.width/2,y:cl(rr.bottom+4,10,H-10)},b={x:w.left+w.width/2,y:cl(w.top,10,H-10)};
+  return [a,{x:a.x+70,y:a.y+(b.y-a.y)*.3},{x:b.x-70,y:a.y+(b.y-a.y)*.7},b];
+}
+function bez(q,t){const u=1-t,a=u*u*u,b=3*u*u*t,c=3*u*t*t,d=t*t*t;return{x:a*q[0].x+b*q[1].x+c*q[2].x+d*q[3].x,y:a*q[0].y+b*q[1].y+c*q[2].y+d*q[3].y}}
+function spawn(t0){flowP.push({t:t0||0,v:.75+Math.random()*.6,s:.5+Math.random()*1.1,ph:Math.random()*6.28,w:4+Math.random()*10})}
+function burst(n){for(let i=0;i<n;i++)spawn(-Math.random()*.35)}
+const sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+function frame(now){
+  const dt=Math.min(.05,(now-lastT)/1000);lastT=now;
+  gx.clearRect(0,0,W,H);
+  const q=route(),a=mode==='idle'?.2:mode==='shred'?.45:.75;
+  /* flowing ribbon */
+  const gr=gx.createLinearGradient(q[0].x,q[0].y,q[3].x,q[3].y);gr.addColorStop(0,'rgba(91,107,134,'+a*.6+')');gr.addColorStop(1,'rgba(212,162,60,'+a+')');
+  gx.strokeStyle=gr;gx.lineWidth=mode==='idle'?1.4:2.2;gx.setLineDash([2,11]);gx.lineDashOffset=-now*(mode==='idle'?.012:.05);
+  gx.beginPath();gx.moveTo(q[0].x,q[0].y);gx.bezierCurveTo(q[1].x,q[1].y,q[2].x,q[2].y,q[3].x,q[3].y);gx.stroke();gx.setLineDash([]);
+  /* particles */
+  acc+=rate[mode]*dt;while(acc>=1){spawn(0);acc--}
+  for(let i=flowP.length-1;i>=0;i--){
+    const p=flowP[i];p.t+=dt*p.v*speed[mode==='idle'&&p.v>1.2?'charge':mode];
+    if(p.t>=1){flowP.splice(i,1);chg=Math.min(1,chg+.035);continue}
+    if(p.t<0)continue;
+    const pt=bez(q,p.t),k=Math.sin(Math.PI*p.t),o=Math.sin(p.ph+p.t*9)*p.w*k,m=sm((p.t-.15)/.55),sz=10+p.s*9*(.6+.4*k);
+    gx.globalAlpha=(1-m)*.85*k;if(gx.globalAlpha>.01)gx.drawImage(spInk,pt.x-sz/2,pt.y+o-sz/2,sz,sz);
+    gx.globalAlpha=m*.95*Math.min(1,k*2);gx.drawImage(spGold,pt.x-sz/2,pt.y+o-sz/2,sz,sz);
+  }
+  gx.globalAlpha=1;
+  chg=Math.max(0,chg-dt*.5);
+  if(Math.abs(chg-chgShown)>.01){chgShown=chg;$('wall').style.setProperty('--charge',chg.toFixed(2))}
+  requestAnimationFrame(frame);
+}
+if(!reduce)requestAnimationFrame(frame);
+const topLots = [
+            {
+                title: "上上實力籤",
+                chinese: "所讀皆所考，所學皆所用",
+                english: "Every book you've studied will meet you on the test paper.",
+                annotation: "題解：所讀皆所考，所學皆所用。長期積累的學識，將在關鍵時刻發揮作用。",
+                annotation_en: "Every book you've studied will meet you on the test paper."
+            },
+            {
+                title: "上上鎮定籤",
+                chinese: "知識猶在，心穩則明",
+                english: "Take a deep breath. Your knowledge is safely stored in your mind, it won't get lost.",
+                annotation: "題解：知識猶在，心穩則明。保持冷靜，你的實力將自然流露。",
+                annotation_en: "Take a deep breath. Your knowledge is safely stored in your mind."
+            },
+            {
+                title: "上上細心籤",
+                chinese: "明察題意，如見本心",
+                english: "You will see every detail in the questions, just as you see your own strengths.",
+                annotation: "題解：明察題意，如見本心。細心審題將幫你避開陷阱，準確作答。",
+                annotation_en: "You will see every detail in the questions, just as you see your own strengths."
+            },
+            {
+                title: "上上時策籤",
+                chinese: "時間為友，從容應對",
+                english: "Time will be your ally, not your enemy.",
+                annotation: "題解：時間為友，從容應對。掌握節奏，你將有充裕的時間完成挑戰。",
+                annotation_en: "Time will be your ally, not your enemy."
+            },
+            {
+                title: "上上穩進籤",
+                chinese: "先固根本，餘皆加成",
+                english: "First, secure the points you can. Everything after that is a gift.",
+                annotation: "題解：先固根本，餘皆加成。穩紮穩打，每一分都是成功的基石。",
+                annotation_en: "First, secure the points you can. Everything after that is a gift."
+            },
+            {
+                title: "上上靈光籤",
+                chinese: "思路若卡，直覺引燈",
+                english: "When you're stuck, your intuition will light a path for you.",
+                annotation: "題解：思路若卡，直覺引燈。相信你的直覺，答案往往就在轉念之間。",
+                annotation_en: "When you're stuck, your intuition will light a path for you."
+            },
+            {
+                title: "上上順筆籤",
+                chinese: "下筆流暢，如呼吸自然",
+                english: "May your pen flow as naturally as your breath.",
+                annotation: "題解：下筆流暢，如呼吸自然。寫作與答題將如行雲流水般順暢。",
+                annotation_en: "May your pen flow as naturally as your breath."
+            },
+            {
+                title: "上上遠景籤",
+                chinese: "此試如階，未來可期",
+                english: "This test is just a footnote in your brilliant future.",
+                annotation: "題解：此試如階，未來可期。眼光放遠，這只是通往成功的一小步。",
+                annotation_en: "This test is just a footnote in your brilliant future."
+            },
+            {
+                title: "上上文思籤",
+                chinese: "靈感如泉湧，下筆自有神",
+                english: "The meaning of classical Chinese will flow naturally through your pen.",
+                annotation: "題解：靈感如泉湧，下筆自有神。文思泉湧，古文深意皆能領會。",
+                annotation_en: "The meaning of classical Chinese will flow naturally through your pen."
+            },
+            {
+                title: "上上明鏡籤",
+                chinese: "閱讀如鏡，照見文本真意",
+                english: "Your reading comprehension will be as clear and thorough as a bright mirror.",
+                annotation: "題解：閱讀如鏡，照見文本真意。心如明鏡，任何考題陷阱都無所遁形。",
+                annotation_en: "Your reading comprehension will be as clear and thorough as a bright mirror."
+            },
+            {
+                title: "上上語感籤",
+                chinese: "語感引路，詞句皆通",
+                english: "Even unfamiliar words will make way for you, because language intuition is on your side.",
+                annotation: "題解：語感引路，詞句皆通。語感將成為你最好的嚮導，助你克服生詞。",
+                annotation_en: "Even unfamiliar words will make way for you, because language intuition is on your side."
+            },
+            {
+                title: "上上流暢籤",
+                chinese: "文思成韻，下筆成章",
+                english: "The structure of your essay will unfold as naturally as a melody.",
+                annotation: "題解：文思成韻，下筆成章。文章結構將如樂章般自然展開。",
+                annotation_en: "The structure of your essay will unfold as naturally as a melody."
+            },
+            {
+                title: "上上思路籤",
+                chinese: "難題見階，步步為營",
+                english: "Complex problems will break down into clear steps before your eyes.",
+                annotation: "題解：難題見階，步步為營。繁雜的題目將在你眼中分解為清晰的步驟。",
+                annotation_en: "Complex problems will break down into clear steps before your eyes."
+            },
+            {
+                title: "上上精準籤",
+                chinese: "運算如尺，分毫不差",
+                english: "Your calculations will be as precise as a geometric construction.",
+                annotation: "題解：運算如尺，分毫不差。計算過程精準無誤，答案自然浮現。",
+                annotation_en: "Your calculations will be as precise as a geometric construction."
+            },
+            {
+                title: "上上時序籤",
+                chinese: "時光有序，因果自明",
+                english: "All dates and events will fall into place within the context of your memory.",
+                annotation: "題解：時光有序，因果自明。歷史的脈絡將在你腦海中清晰呈現。",
+                annotation_en: "All dates and events will fall into place within the context of your memory."
+            },
+            {
+                title: "上上洞見籤",
+                chinese: "見史如鏡，照見興衰之理",
+                english: "You will see through cause and effect, not just memorize facts.",
+                annotation: "題解：見史如鏡，照見興衰之理。你將洞悉歷史的因果與規律，而非死記硬背。",
+                annotation_en: "You will see through cause and effect, not just memorize facts."
+            },
+            {
+                title: "上上圖景籤",
+                chinese: "地圖成畫，萬象在心",
+                english: "Maps, climates, and economic zones will layer into a three-dimensional image in your mind.",
+                annotation: "題解：地圖成畫，萬象在心。地理空間將在你腦中立體呈現。",
+                annotation_en: "Maps, climates, and economic zones will layer into a three-dimensional image in your mind."
+            },
+            {
+                title: "上上系統籤",
+                chinese: "天地為系統，連結自然成",
+                english: "You will see the connections between systems, not just scattered facts.",
+                annotation: "題解：天地為系統，連結自然成。萬物之間的關聯將在你眼前豁然開朗。",
+                annotation_en: "You will see the connections between systems, not just scattered facts."
+            },
+            {
+                title: "上上邏輯籤",
+                chinese: "法理如鏈，環環相扣",
+                english: "Legal articles and social issues will reveal clear logical chains in your analysis.",
+                annotation: "題解：法理如鏈，環環相扣。邏輯推演將如鎖鏈般嚴密，論述無懈可擊。",
+                annotation_en: "Legal articles and social issues will reveal clear logical chains in your analysis."
+            },
+            {
+                title: "上上平衡籤",
+                chinese: "持衡諸方，論述自成",
+                english: "You will balance multiple perspectives and write essays with depth.",
+                annotation: "題解：持衡諸方，論述自成。你將能權衡多方觀點，寫出有深度的論述。",
+                annotation_en: "You will balance multiple perspectives and write essays with depth."
+            },
+            {
+                title: "上上直覺籤",
+                chinese: "公式即世界，運動如眼見",
+                english: "Formulas and the motion of the real world will play out in sync in your imagination.",
+                annotation: "題解：公式即世界，運動如眼見。物理公式將與現實世界的運動在你腦中完美同步。",
+                annotation_en: "Formulas and the motion of the real world will play out in sync in your imagination."
+            },
+            {
+                title: "上上規律籤",
+                chinese: "萬物有理，一覽即明",
+                english: "You will see the physical laws behind every question at a glance.",
+                annotation: "題解：萬物有理，一覽即明。你將一眼看穿題目背後的物理法則。",
+                annotation_en: "You will see the physical laws behind every question at a glance."
+            },
+            {
+                title: "上上平衡籤",
+                chinese: "方程式自尋平衡，反應如你所願",
+                english: "Every chemical equation will reach perfect balance for you.",
+                annotation: "題解：方程式自尋平衡，反應如你所願。化學反應式將自然達成平衡。",
+                annotation_en: "Every chemical equation will reach perfect balance for you."
+            },
+            {
+                title: "上上洞察籤",
+                chinese: "原子之間，自有必然",
+                english: "You will see the inevitability of reactions between atoms and molecules.",
+                annotation: "題解：原子之間，自有必然。微觀世界的變化規律盡在掌握之中。",
+                annotation_en: "You will see the inevitability of reactions between atoms and molecules."
+            },
+            {
+                title: "上上系統籤",
+                chinese: "生命如網，層層相繫",
+                english: "From cells to ecosystems, every layer of knowledge will integrate perfectly in your mind.",
+                annotation: "題解：生命如網，層層相繫。從細胞到生態，生命知識將融會貫通。",
+                annotation_en: "From cells to ecosystems, every layer of knowledge will integrate perfectly in your mind."
+            },
+            {
+                title: "上上動態籤",
+                chinese: "生理如畫，動態自現",
+                english: "Complex physiological processes will play in your memory like an animation.",
+                annotation: "題解：生理如畫，動態自現。複雜的生理機制將如動畫般在你記憶中播放。",
+                annotation_en: "Complex physiological processes will play in your memory like an animation."
             }
-            const noise = audioCtx.createBufferSource();
-            noise.buffer = buffer;
-            const filter = audioCtx.createBiquadFilter();
-            filter.type = 'lowpass';
-            filter.frequency.setValueAtTime(1000, audioCtx.currentTime);
-            const gain = audioCtx.createGain();
-            gain.gain.setValueAtTime(1.0, audioCtx.currentTime); 
-            gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + duration);
-            noise.connect(filter).connect(gain).connect(audioCtx.destination);
-            noise.start();
-        }
-
-        function playChargeSound() {
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.frequency.setValueAtTime(50, audioCtx.currentTime);
-            osc.frequency.exponentialRampToValueAtTime(800, audioCtx.currentTime + 3);
-            gain.gain.setValueAtTime(0, audioCtx.currentTime);
-            gain.gain.linearRampToValueAtTime(0.5, audioCtx.currentTime + 2.5);
-            osc.connect(gain).connect(audioCtx.destination);
-            osc.start();
-            osc.stop(audioCtx.currentTime + 3.5);
-        }
-
-        // Happy Music
-        function startHappyMusic() {
-            const now = audioCtx.currentTime;
-            const masterGain = audioCtx.createGain();
-            masterGain.gain.value = 0.4;
-            masterGain.connect(audioCtx.destination);
-            // Simple D Major Arpeggio
-            const notes = [587.33, 739.99, 880.00, 1174.66, 1479.98, 1760.00]; 
-            for(let i=0; i<16; i++) {
-                const osc = audioCtx.createOscillator();
-                osc.type = 'triangle';
-                const note = notes[Math.floor(Math.random() * notes.length)];
-                osc.frequency.value = note;
-                const noteGain = audioCtx.createGain();
-                noteGain.gain.setValueAtTime(0, now + i*0.12);
-                noteGain.gain.linearRampToValueAtTime(0.3, now + i*0.12 + 0.05);
-                noteGain.gain.exponentialRampToValueAtTime(0.01, now + i*0.12 + 0.4);
-                osc.connect(noteGain).connect(masterGain);
-                osc.start(now + i*0.12);
-                osc.stop(now + i*0.12 + 0.5);
-            }
-        }
-
-        // --- MAIN LOGIC ---
-        let isRunning = false;
-        let confettiInterval;
-
-        function startShreddingSequence() {
-            if(isRunning) return;
-            initAudio();
-
-            const selected = document.querySelectorAll('.note-card.selected');
-            const customVal = document.getElementById('customInput').value.trim();
-            const inputField = document.getElementById('customInput');
-
-            if(selected.length === 0 && !customVal) {
-                showNotice("請先選擇或輸入你的煩惱！");
-                return;
-            }
-
-            isRunning = true;
-            const btn = document.querySelector('.btn-main-shred');
-            btn.disabled = true;
-            btn.innerText = "DESTROYING...";
-
-            const machine = document.getElementById('machine');
-            machine.classList.add('shredding-active');
-            
-            playShredSound(4.0);
-
-            // Confetti
-            confettiInterval = setInterval(() => {
-                spawnConfetti(colors[Math.floor(Math.random()*colors.length)]);
-            }, 60);
-
-            // Phase 1: Fly In
-            let delay = 0;
-            const delayStep = 200;
-
-            selected.forEach(card => {
-                setTimeout(() => {
-                    animateFly(card, card.dataset.color);
-                    card.classList.remove('selected');
-                    card.classList.add('gone');
-                }, delay);
-                delay += delayStep;
-            });
-
-            if(customVal) {
-                setTimeout(() => {
-                    const rect = inputField.getBoundingClientRect();
-                    const dummy = { getBoundingClientRect: () => rect };
-                    animateFly(dummy, '#fff', true);
-                    inputField.value = '';
-                }, delay);
-                delay += delayStep;
-            }
-
-            // Phase 2: Gather Energy
-            const shredEndTime = delay + 1500;
-            setTimeout(() => {
-                clearInterval(confettiInterval);
-                machine.classList.remove('shredding-active');
-                btn.innerText = "GATHERING LIGHT...";
-                
-                const sphere = document.getElementById('theSphere');
-                sphere.className = 'the-sphere ball-animate-in';
-                
-                playChargeSound();
-            }, shredEndTime);
-
-            // Phase 3: EXPLODE & PERMANENT PARTICLES
-            const explosionTime = shredEndTime + 3500;
-            setTimeout(() => {
-                const sphere = document.getElementById('theSphere');
-                sphere.classList.remove('ball-animate-in');
-                sphere.classList.add('ball-explode'); 
-                
-                startHappyMusic();
-
-                const shock = document.getElementById('shockwaveLayer');
-                shock.classList.add('shockwave-active');
-
-                // SPAWN PERMANENT PARTICLES
-                spawnPermanentParticles(); 
-
-                btn.innerText = "POSITIVE VIBES FOREVER";
-                
-                setTimeout(() => {
-                    btn.disabled = false;
-                    btn.innerText = "SHRED MORE";
-                    isRunning = false;
-                    shock.classList.remove('shockwave-active');
-                }, 3000);
-
-            }, explosionTime);
-        }
-
-        // --- ANIMATIONS ---
-        function animateFly(el, color) {
-            const start = el.getBoundingClientRect();
-            const slot = document.getElementById('machineSlot').getBoundingClientRect();
-            
-            const ghost = document.createElement('div');
-            ghost.style.position = 'fixed';
-            ghost.style.background = color;
-            ghost.style.width = start.width + 'px';
-            ghost.style.height = start.height + 'px';
-            ghost.style.borderRadius = '50%'; 
-            ghost.style.top = start.top + 'px';
-            ghost.style.left = start.left + 'px';
-            ghost.style.transition = 'all 0.6s ease-in';
-            ghost.style.zIndex = '40';
-            ghost.style.pointerEvents = 'none';
-            document.body.appendChild(ghost);
-
-            requestAnimationFrame(() => {
-                ghost.style.top = slot.top + 'px';
-                ghost.style.left = (slot.left + slot.width/2) + 'px';
-                ghost.style.transform = 'scale(0.1)';
-                ghost.style.opacity = '0';
-            });
-            setTimeout(() => ghost.remove(), 600);
-        }
-
-        // Confetti Function
-        function spawnConfetti(color) {
-            const zone = document.getElementById('shredsZone');
-            const c = document.createElement('div');
-            c.className = 'confetti-strip';
-            c.style.background = color;
-            c.style.left = (Math.random() * 280 + 10) + 'px'; 
-            c.style.transform = `rotate(${Math.random()*360}deg)`;
-            zone.appendChild(c);
-            
-            const fallDuration = Math.random() * 0.5 + 0.5;
-            
-            c.animate([
-                { top: '75px', opacity: 1 },
-                { top: '350px', opacity: 0 }
-            ], {
-                duration: fallDuration * 1000,
-                easing: 'linear',
-                fill: 'forwards'
-            });
-
-            setTimeout(() => c.remove(), fallDuration * 1000);
-        }
-
-        // Permanent Particles
-        function spawnPermanentParticles() {
-            const layer = document.getElementById('energyLayer');
-            const particleCount = 200; 
-
-            for(let i=0; i<particleCount; i++) {
-                const p = document.createElement('div');
-                p.className = 'plus-particle';
-                p.innerText = '+++++';
-                
-                const size = Math.random() * 2 + 0.8; 
-                p.style.fontSize = size + 'rem';
-                
-                const angle = Math.random() * Math.PI * 2;
-                const velocity = (Math.random() * 90) + 10;
-                const tx = Math.cos(angle) * velocity;
-                const ty = Math.sin(angle) * velocity;
-
-                p.style.setProperty('--tx', `${tx}vw`);
-                p.style.setProperty('--ty', `${ty}vh`);
-                p.style.setProperty('--scale', Math.random() * 0.5 + 0.5);
-                
-                p.style.top = '50%'; p.style.left = '50%';
-
-                layer.appendChild(p);
-
-                // 1. Explode
-                p.style.animation = `explodeOut 1.5s cubic-bezier(0.1, 0.9, 0.2, 1) forwards`;
-
-                // 2. Float Forever
-                setTimeout(() => {
-                    p.style.animation = `floatForever ${3 + Math.random()*4}s ease-in-out infinite alternate`;
-                }, 1400);
-            }
-        }
-    </script>
-    <script src="../shared/legacy-ui.js"></script>
+        ];
+const midLots=[
+{title:"中吉穩步籤",chinese:"步步踏實，自有收穫",english:"Steady steps still get you there.",annotation:"題解：不必一步登天，每天多懂一點，累積就是力量。",annotation_en:"Small, steady progress adds up to real strength."},
+{title:"中吉平常籤",chinese:"平常心面對，平常就是好",english:"An ordinary day, met calmly, is already a good day.",annotation:"題解：把會的題目寫好，就是最好的表現，不必苛求完美。",annotation_en:"Do well on what you know. That is already your best."},
+{title:"中吉補強籤",chinese:"一處補強，處處安心",english:"Strengthen one weak spot and everything feels lighter.",annotation:"題解：找出最想逃避的那一章，今天只讀十分鐘，它就沒那麼可怕。",annotation_en:"Pick the chapter you avoid most and give it ten minutes today."},
+{title:"中吉問路籤",chinese:"開口請教，路就變短",english:"Asking for directions makes the road shorter.",annotation:"題解：同學和老師都是你的路標。提問不代表不夠好，而是懂得聰明前進。",annotation_en:"Asking a question is not a weakness. It is a smart way to move forward."},
+{title:"中吉緩衝籤",chinese:"留一點空白，才有餘裕",english:"Leave a little space and you will have room to breathe.",annotation:"題解：安排計畫時留一段休息，效率反而更好。",annotation_en:"A planned break often makes the whole plan work better."},
+{title:"中吉自比籤",chinese:"與昨日的自己比，就是進步",english:"Compare yourself with yesterday's you, and you are already growing.",annotation:"題解：別人的速度不是你的尺，你的尺是昨天的自己。",annotation_en:"Other people's pace is not your ruler. Yesterday's you is."},
+{title:"中吉轉念籤",chinese:"換個角度，題目也會友善",english:"Change the angle and the question looks friendlier.",annotation:"題解：卡關時，換個方式讀題、換個順序作答，常會看見新的入口。",annotation_en:"When stuck, reread the question differently or start with another one."},
+{title:"中吉微光籤",chinese:"光雖不大，足以照路",english:"A small light is enough to see the next step.",annotation:"題解：你不需要看清全程，只要看見下一步。",annotation_en:"You do not need to see the whole road, only the next step."}
+];
+const lowLots=[
+{title:"下籤・休息籤",chinese:"先停一停，力氣會回來",english:"Pause first. Your energy will come back.",annotation:"題解：此籤是溫柔的提醒，身體與心都需要補充。睡飽、吃好，就是最有效的複習。",annotation_en:"Rest and good food are the most effective revision."},
+{title:"下籤・求助籤",chinese:"一個人扛不動，就找人一起",english:"If it is too heavy for one, share the weight.",annotation:"題解：求助不是示弱，而是把事情做成的聰明辦法。找一位信任的人聊聊吧。",annotation_en:"Asking for help is a smart way to get things done. Talk to someone you trust."},
+{title:"下籤・慢行籤",chinese:"今天走慢些，路仍在前方",english:"Walk slower today. The road is still ahead.",annotation:"題解：進度落後不等於失敗，調整步伐，再出發就好。",annotation_en:"Falling behind is not failing. Adjust your pace and start again."},
+{title:"下籤・整理籤",chinese:"先整理思緒，再整理書桌",english:"Tidy your thoughts first, then your desk.",annotation:"題解：覺得亂的時候，把要做的事寫下來，挑最小的一件先完成。",annotation_en:"When things feel messy, write them down and finish the smallest one first."},
+{title:"下籤・重來籤",chinese:"一次不順，只是下一次的練習",english:"One rough try is just practice for the next.",annotation:"題解：錯題是最誠實的老師，弄懂它，下次它就會變成你的拿手題。",annotation_en:"A mistake is an honest teacher. Understand it and it becomes a strength."},
+{title:"下籤・溫柔籤",chinese:"對自己溫柔，也是一種實力",english:"Being kind to yourself is a kind of strength.",annotation:"題解：當你願意好好對待自己，就有力氣繼續往前走。",annotation_en:"When you treat yourself well, you find the energy to keep going."}
+];
+const tiers=[{zh:'上上籤',en:'Best fortune',c:'#D4A23C',snd:[523.25,659.25,783.99,1046.5],pool:topLots},{zh:'中籤',en:'Steady fortune',c:'#5E8C7B',snd:[440,554.37,659.25],pool:midLots},{zh:'下籤',en:'Gentle fortune',c:'#6D83A3',snd:[349.23,440],pool:lowLots}];
+let lotBusy=false,lastLot=null;
+function rattle(){if(!soundOn)return;try{const c=audio();for(let i=0;i<9;i++){const n=Math.floor(c.sampleRate*.05),bf=c.createBuffer(1,n,c.sampleRate),d=bf.getChannelData(0);for(let j=0;j<n;j++)d[j]=(Math.random()*2-1)*(1-j/n);const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=bf;f.type='bandpass';f.frequency.value=1500+Math.random()*1200;g.gain.value=.12;s.connect(f).connect(g).connect(c.destination);s.start(c.currentTime+i*.14)}}catch(e){}}
+function openLot(){$('lotOv').classList.add('show');$('lotCard').hidden=true;$('lotStage').hidden=false;$('tubeBtn').focus()}
+function closeLot(){$('lotOv').classList.remove('show');lotBusy=false;$('tubeBtn').classList.remove('shake');$('lotBtn').focus()}
+function shake(){
+  if(lotBusy)return;lotBusy=true;$('lotCard').hidden=true;$('lotStage').hidden=false;
+  const tb=$('tubeBtn');tb.classList.add('shake');$('lotHint').textContent='Shaking… 搖籤中';rattle();
+  setTimeout(()=>{tb.classList.remove('shake');
+    const pk=$('pick');pk.getAnimations().forEach(a=>a.cancel());
+    if(reduce)reveal();else pk.animate([{transform:'translateY(0)'},{transform:'translateY(-48px)'}],{duration:600,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'}).onfinish=reveal;
+  },reduce?0:1300);
+}
+function reveal(){
+  const r=Math.random(),ti=r<.55?0:r<.85?1:2,t=tiers[ti];
+  let l;do{l=t.pool[Math.floor(Math.random()*t.pool.length)]}while(t.pool.length>1&&l===lastLot);lastLot=l;
+  $('lotOv').querySelector('.dialog').style.setProperty('--tc',t.c);
+  $('tier').textContent=t.zh+' '+t.en;$('lotName').textContent=l.title;$('lZh').textContent=l.chinese;$('lEn').textContent=l.english;$('nZh').textContent=l.annotation;$('nEn').textContent=l.annotation_en;
+  $('pick').getAnimations().forEach(a=>a.cancel());
+  $('lotStage').hidden=true;$('lotCard').hidden=false;$('lotHint').textContent='Tap the tube and shake it. 點一下籤筒，搖一搖。';
+  chime(t.snd);lotBusy=false;$('lotClose').focus();
+}
+$('lotBtn').onclick=openLot;$('tubeBtn').onclick=shake;$('again').onclick=shake;$('lotClose').onclick=closeLot;$('lotX').onclick=closeLot;
+$('lotOv').addEventListener('click',e=>{if(e.target===$('lotOv'))closeLot()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('lotOv').classList.contains('show'))closeLot()});
+</script>
 </body>
 </html>
